@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>JATEK95 – Bomba (Bomb)</title>
     <meta name="claude:search" content="Bomba (Bomb), a 1992 DOS text-mode game by Gaspar Nagy, ported to C# and running in the browser on .NET WebAssembly, in the original Hungarian or in English. A plane flies lower and lower over a city and you drop bombs with Space to flatten the houses. Emulated VGA text screen, PC-speaker sound, high-score list." />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=dev" />
   </head>
   <!-- data-run: the program the virtual PC starts, unless the URL says ?run= -->
   <body class="reading" data-run="bomba">
@@ -19,6 +19,10 @@
       </article>
       <button id="play" type="button">Play</button>
     </main>
+    <script>
+      // Play shows the game even before main.js has loaded; main.js starts it when it is ready.
+      document.getElementById("play").addEventListener("click", () => document.body.classList.replace("reading", "playing"));
+    </script>
     <header>
       <span class="name"><a href="./">JATEK95</a> · Bomba (Bomb)</span>
       <nav id="lang" aria-label="Language">
@@ -36,6 +40,6 @@
       <span class="led" id="led-scroll" data-title="scrollTitle" title="Kattints: hang be/ki (Scroll Lock)">Scroll Lock</span>
       <span data-text="help">Kattints a képernyőre, ha nem reagál · Hang: Scroll Lock (vagy kattints rá) · Parancsok: HELP</span>
     </footer>
-    <script type="module" src="main.js"></script>
+    <script type="module" src="main.js?v=dev"></script>
   </body>
 </html>

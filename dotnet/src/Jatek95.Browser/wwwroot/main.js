@@ -2,8 +2,8 @@
 // Everything about the virtual PC and the games is in C# (Jatek95.Dos, Jatek95.Games).
 
 import { dotnet } from "./_framework/dotnet.js";
-import { Speaker } from "./speaker.js";
-import { TouchKeys } from "./touch.js";
+import { Speaker } from "./speaker.js?v=dev";
+import { TouchKeys } from "./touch.js?v=dev";
 
 const canvas = document.getElementById("screen");
 const ctx = canvas.getContext("2d", { alpha: false });
@@ -67,8 +67,9 @@ for (const a of document.querySelectorAll("#lang a")) {
 
 // The page opens on the game's story (English only, whatever the game's language) and the
 // game starts with the Play button; ?play skips the story. .NET loads while the story is read.
+// (bomba.html shows the game on the click by itself, in case this module comes late.)
 const playing = new Promise((resolve) => {
-  if (params.has("play")) return resolve();
+  if (params.has("play") || document.body.classList.contains("playing")) return resolve();
   document.getElementById("play").addEventListener("click", () => {
     speaker.unlock(); // the click lets the page make sound
     resolve();

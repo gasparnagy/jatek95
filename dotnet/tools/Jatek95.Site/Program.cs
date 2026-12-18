@@ -10,8 +10,13 @@
 // This tool turns each story into HTML and puts it in place of that tag, in every .html file
 // of the published site.
 //
+// It also replaces "?v=dev" after a file name in .html and .js files (main.js?v=dev) with a
+// hash of that file, so that browsers load a changed file again instead of an old copy from
+// their cache (GitHub Pages lets them keep one for 10 minutes).
+//
 //   dotnet run --project tools/Jatek95.Site -- ../README.md out/wwwroot
 
+using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using Markdig;
 
@@ -43,12 +48,36 @@ foreach (var page in Directory.EnumerateFiles(args[1], "*.html", SearchOption.Al
     if (baked != html) File.WriteAllText(page, baked);
 }
 
+// Scripts first, so that a page's hash of main.js covers the stamped imports in main.js.
+var files = Directory.GetFiles(args[1], "*.js", SearchOption.AllDirectories)
+    .Concat(Directory.GetFiles(args[1], "*.html", SearchOption.AllDirectories));
+foreach (var file in files)
+{
+    var text = File.ReadAllText(file);
+    var stamped = Stories.DevVersion.Replace(text, m =>
+    {
+        var target = Path.Combine(Path.GetDirectoryName(file)!, m.Groups[1].Value);
+        if (!File.Exists(target))
+        {
+            Console.Error.WriteLine($"{file}: {m.Groups[1].Value} does not exist");
+            errors++;
+            return m.Value;
+        }
+        var hash = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(target)))[..10];
+        return $"\"{m.Groups[1].Value}?v={hash}\"";
+    });
+    if (stamped != text) File.WriteAllText(file, stamped);
+}
+
 return errors == 0 ? 0 : 1;
 
 static partial class Stories
 {
     [GeneratedRegex(@"<!--\s*story:([\w-]+)\s*-->")]
     public static partial Regex Placeholder { get; }
+
+    [GeneratedRegex(@"""([^""?]+)\?v=dev""")]
+    public static partial Regex DevVersion { get; }
 
     [GeneratedRegex(@"<!--\s*story:([\w-]+)\s*-->(.*?)<!--\s*/story\s*-->", RegexOptions.Singleline)]
     private static partial Regex Section { get; }

@@ -71,6 +71,11 @@ puts them in place of those tags in the published pages; the build fails if a pa
 asks for a story the README does not have. Headings stay outside the tags, so they
 can be edited freely; image links in a story must work from the site as well.
 
+The same tool replaces `?v=dev` after a file name in the pages and scripts
+(`main.js?v=dev`) with a hash of the file. GitHub Pages lets browsers keep files
+for 10 minutes, and without the hash a new page could run with an old `main.js`.
+Add `?v=dev` to every new local script or stylesheet reference.
+
 ```
 dotnet publish src/Jatek95.Browser -c Release -o out
 dotnet run --project tools/Jatek95.Site -- ../README.md out/wwwroot
