@@ -97,7 +97,7 @@ public sealed class Crt(Machine m)
     public void Write(params object[] values)
     {
         foreach (var v in values)
-            foreach (var c in Pascal.Str(v)) WriteByte(Cp852.ToByte(c));
+            foreach (var c in Pascal.Str(v)) WriteByte(Cwi2.ToByte(c));
         SyncCursor();
     }
 
@@ -173,7 +173,7 @@ public sealed class Crt(Machine m)
         if (pendingScan is byte s)
         {
             pendingScan = null;
-            return Cp852.Chr(s);
+            return Cwi2.Chr(s);
         }
         var kb = m.Keyboard;
         kb.Pump();
@@ -192,7 +192,7 @@ public sealed class Crt(Machine m)
             pendingScan = k.Scan;
             return '\0';
         }
-        return Cp852.Chr(k.Ascii);
+        return Cwi2.Chr(k.Ascii);
     }
 
     /// <summary>ReadLn into a string (or with no variable: just wait for Enter).</summary>
@@ -209,7 +209,7 @@ public sealed class Crt(Machine m)
                 if (s.Length > 0) { s = s[..^1]; Write("\b \b"); }
                 continue;
             }
-            if (Cp852.ToByte(c) < 32) continue;
+            if (Cwi2.ToByte(c) < 32) continue;
             if (s.Length < 126) { s += c; Write(c); }
         }
         WriteLn();

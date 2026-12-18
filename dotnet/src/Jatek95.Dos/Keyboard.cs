@@ -90,8 +90,8 @@ public sealed class Keyboard(IHost host)
         {
             char c = name[0];
             if (ctrl && char.IsAsciiLetter(c)) return new Key((byte)(char.ToUpperInvariant(c) - 64), 0);
-            if (ctrl || !Cp852.Contains(c)) return null;
-            return new Key(Cp852.ToByte(c), 0);
+            if (ctrl || !Cwi2.Contains(c)) return null;
+            return new Key(Cwi2.ToByte(c), 0);
         }
         return null;
     }
@@ -154,7 +154,7 @@ public sealed class Keyboard(IHost host)
         foreach (var c in text)
         {
             if (c == '\n') Push(Enter);
-            else if (c >= ' ' && Cp852.Contains(c)) Push(new Key(Cp852.ToByte(c), 0));
+            else if (c >= ' ' && Cwi2.Contains(c)) Push(new Key(Cwi2.ToByte(c), 0));
         }
     }
 }

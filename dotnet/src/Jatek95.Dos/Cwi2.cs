@@ -1,11 +1,17 @@
 namespace Jatek95.Dos;
 
-/// <summary>Code page 852 (Hungarian DOS) to and from Unicode.</summary>
-public static class Cp852
+/// <summary>CWI-2 (the Hungarian DOS code page of the time) to and from Unicode.</summary>
+/// <remarks>
+/// CWI-2 is code page 437 with the Hungarian capitals and ő, ű put in place of
+/// some accented letters (Í 8D, Á 8F, ő 93, Ó 95, ű 96, Ú 97, Ű 98, Ő A7). The games'
+/// sources are written in it (for example "repülő" has ő as byte 93), and the rest of
+/// the upper half is 437, so Bomba's bomb byte 157 is ¥, not code page 852's Ł.
+/// </remarks>
+public static class Cwi2
 {
     // Bytes 0..31 are shown as the classic IBM glyphs (a DOS screen shows them that way).
     const string Low = "\u0000\u263a\u263b\u2665\u2666\u2663\u2660\u2022\u25d8\u25cb\u25d9\u2642\u2640\u266a\u266b\u263c\u25ba\u25c4\u2195\u203c\u00b6\u00a7\u25ac\u21a8\u2191\u2193\u2192\u2190\u221f\u2194\u25b2\u25bc";
-    const string High = "\u00c7\u00fc\u00e9\u00e2\u00e4\u016f\u0107\u00e7\u0142\u00eb\u0150\u0151\u00ee\u0179\u00c4\u0106\u00c9\u0139\u013a\u00f4\u00f6\u013d\u013e\u015a\u015b\u00d6\u00dc\u0164\u0165\u0141\u00d7\u010d\u00e1\u00ed\u00f3\u00fa\u0104\u0105\u017d\u017e\u0118\u0119\u00ac\u017a\u010c\u015f\u00ab\u00bb\u2591\u2592\u2593\u2502\u2524\u00c1\u00c2\u011a\u015e\u2563\u2551\u2557\u255d\u017b\u017c\u2510\u2514\u2534\u252c\u251c\u2500\u253c\u0102\u0103\u255a\u2554\u2569\u2566\u2560\u2550\u256c\u00a4\u0111\u0110\u010e\u00cb\u010f\u0147\u00cd\u00ce\u011b\u2518\u250c\u2588\u2584\u0162\u016e\u2580\u00d3\u00df\u00d4\u0143\u0144\u0148\u0160\u0161\u0154\u00da\u0155\u0170\u00fd\u00dd\u0163\u00b4\u00ad\u02dd\u02db\u02c7\u02d8\u00a7\u00f7\u00b8\u00b0\u00a8\u02d9\u0171\u0158\u0159\u25a0\u00a0";
+    const string High = "\u00c7\u00fc\u00e9\u00e2\u00e4\u00e0\u00e5\u00e7\u00ea\u00eb\u00e8\u00ef\u00ee\u00cd\u00c4\u00c1\u00c9\u00e6\u00c6\u0151\u00f6\u00d3\u0171\u00da\u0170\u00d6\u00dc\u00a2\u00a3\u00a5\u20a7\u0192\u00e1\u00ed\u00f3\u00fa\u00f1\u00d1\u00aa\u0150\u00bf\u2310\u00ac\u00bd\u00bc\u00a1\u00ab\u00bb\u2591\u2592\u2593\u2502\u2524\u2561\u2562\u2556\u2555\u2563\u2551\u2557\u255d\u255c\u255b\u2510\u2514\u2534\u252c\u251c\u2500\u253c\u255e\u255f\u255a\u2554\u2569\u2566\u2560\u2550\u256c\u2567\u2568\u2564\u2565\u2559\u2558\u2552\u2553\u256b\u256a\u2518\u250c\u2588\u2584\u258c\u2590\u2580\u03b1\u00df\u0393\u03c0\u03a3\u03c3\u00b5\u03c4\u03a6\u0398\u03a9\u03b4\u221e\u03c6\u03b5\u2229\u2261\u00b1\u2265\u2264\u2320\u2321\u00f7\u2248\u00b0\u2219\u00b7\u221a\u207f\u00b2\u25a0\u00a0";
 
     static readonly char[] Table = Build();
     static readonly Dictionary<char, byte> Reverse = BuildReverse();
@@ -38,6 +44,6 @@ public static class Cp852
         return n < 128 ? (char)n : High[n - 128];
     }
 
-    /// <summary>Can this character be typed in code page 852?</summary>
+    /// <summary>Can this character be typed in CWI-2?</summary>
     public static bool Contains(char c) => c < 128 || Reverse.ContainsKey(c);
 }

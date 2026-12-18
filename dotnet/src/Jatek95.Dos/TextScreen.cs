@@ -51,7 +51,7 @@ public sealed class TextScreen
 
     static byte[] LoadDefaultFont()
     {
-        using var s = typeof(TextScreen).Assembly.GetManifestResourceStream("vga852.f16")
+        using var s = typeof(TextScreen).Assembly.GetManifestResourceStream("vgacwi2.f16")
             ?? throw new InvalidOperationException("font resource missing");
         var data = new byte[256 * CellHeight];
         s.ReadExactly(data);
@@ -79,7 +79,7 @@ public sealed class TextScreen
     public string RowText(int y)
     {
         var chars = new char[Cols];
-        for (int x = 0; x < Cols; x++) chars[x] = Cp852.Glyph(CharAt(x, y));
+        for (int x = 0; x < Cols; x++) chars[x] = Cwi2.Glyph(CharAt(x, y));
         return new string(chars);
     }
 

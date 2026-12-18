@@ -7,7 +7,7 @@ This is an inventory of what is in [`orig/`](../orig/): which games and versions
 - **8 game titles in about 14 versions**, plus several home-made tools. Seven titles are original; `AMOBA.PAS` is Borland's GO-MOKU sample.
 - **Language:** Turbo Pascal 7.0 for DOS (`TPCREPI.BAT` calls `c:\tp7\bin\tpc` with units from `c:\work\pas\units`). One program uses Turbo Pascal for Windows.
 - **Low-level techniques:** inline assembler, interrupt handlers (timer `INT 1Ch`, keyboard), reprogramming the PIT timer (port `40h`), direct video memory access (`B800h`, `B000h`, `A000h`), BIOS font loading (`INT 10h`), EMS memory (`INT 67h`), Sound Blaster ports (`22xh`).
-- **Text encoding:** Hungarian strings are in DOS code page 852 (CP852). Convert with `iconv -f CP852 -t UTF-8` to read them.
+- **Text encoding:** Hungarian strings are in CWI-2, the Hungarian DOS code page of the time: code page 437 with Í Á ő Ó ű Ú Ű Ő at bytes 8D 8F 93 95 96 97 98 A7 ("repülő" has ő as byte 93; code page 852 has it at 8B). Convert with `iconv -f CWI -t UTF-8` to read them. Characters drawn by byte value (like Bomba's bombs `#157`) show as in code page 437: `¥`, not `Ł`.
 
 How the technology changes over time:
 

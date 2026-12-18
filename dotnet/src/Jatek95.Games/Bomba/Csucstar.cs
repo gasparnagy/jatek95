@@ -22,7 +22,7 @@ public sealed class AdCodec : IRecordCodec<Ad>
     {
         var nev = Pascal.Short(v.Nev ?? "", 8);
         output[0] = (byte)nev.Length;
-        for (int i = 0; i < nev.Length; i++) output[1 + i] = Cp852.ToByte(nev[i]);
+        for (int i = 0; i < nev.Length; i++) output[1 + i] = Cwi2.ToByte(nev[i]);
         int p = Pascal.Int16(v.Pont) & 0xffff;
         output[9] = (byte)(p & 0xff);
         output[10] = (byte)(p >> 8);
@@ -31,7 +31,7 @@ public sealed class AdCodec : IRecordCodec<Ad>
     public Ad Decode(ReadOnlySpan<byte> b)
     {
         var nev = new char[Math.Min((int)b[0], 8)];
-        for (int i = 0; i < nev.Length; i++) nev[i] = Cp852.Chr(b[1 + i]);
+        for (int i = 0; i < nev.Length; i++) nev[i] = Cwi2.Chr(b[1 + i]);
         return new Ad(new string(nev), Pascal.Int16(b[9] | (b[10] << 8)));
     }
 }
