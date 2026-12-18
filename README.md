@@ -22,6 +22,16 @@ The original files are in [`orig/`](orig/). The `.RAR` archives next to the fold
 
 The games are being rewritten in TypeScript in [`web/`](web/), on top of a small emulated DOS PC (VGA text mode, Turbo Pascal `Crt` unit, BIOS keyboard, PC speaker), so that they look and behave like the originals. Bomba is done; see [web/README.md](web/README.md).
 
+## Screenshots
+
+Recorded in DOSBox a few years ago.
+
+| Repi (demo) | Repi |
+|---|---|
+| ![Repi demo](docs/screenshots/repi1.gif) | ![Repi](docs/screenshots/repi2.gif) |
+| **Tetris** | **Kimittud** |
+| ![Tetris](docs/screenshots/tetris.gif) | ![Kimittud](docs/screenshots/kimittud.gif) |
+
 ## Documentation
 
 - [Technical analysis](docs/technical-analysis.md): every game and version, the tools, and how they were built.
