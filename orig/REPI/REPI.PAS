@@ -208,6 +208,7 @@ constructor TProgram.init;
 {}  Assign(f,'teszt.kep');
     Reset(f);
     VanEMS:=EMSJelen;
+    VanEMS:=FALsE;
     if VanEMS and (EMSSzabad<=0)then VanEMS:=false;
     if VanEMS
     then begin
@@ -857,7 +858,8 @@ Procedure TProgram.Beolvas(Var Oszlop:OszlopTip);
     then EMSBeolvas(Oszlop)
     else read(F,Oszlop);
     if ioresult<>0 then begin
-                          vege:=true;
+                          move(ptr(random(1000), random(1000))^,Oszlop, sizeof(oszlop));
+{                          vege:=true;}
                         end;
     inc(FPos);
     {$I+}

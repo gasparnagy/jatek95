@@ -44,7 +44,7 @@ procedure alj;
     cursoron;
     close(f);
     if demoplay then close(d);
-{    setpont(pont);}
+    setpont(pont);
     textbackground(0);
     textcolor(lightgray);
     clrscr;
@@ -301,6 +301,10 @@ procedure kiolvas(kar:char);
     end;
     if x=78 then gy:=0
             else gy:=24;
+    {!!!!!!!!1997 dec}
+    if x=78 then gy:=24
+            else gy:=48;
+
   end;
 procedure donvizsgal;
   var a:integer;

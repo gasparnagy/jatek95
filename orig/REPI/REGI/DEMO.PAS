@@ -41,7 +41,9 @@ procedure demo;
     for i:=1 to 4 do outtext(' \> ');
     outtext('     ');
     for i:=1 to 4 do outtext(' </ ');
-    setviewport(236,124,484,224,false);
+{    setviewport(236,124,484,224,false);}
+{    setviewport((GetMaxX div 2)-124,(GetMaxY div 2)-50,
+                (GetMaxX div 2)+124,(GetMaxY div 2)+50,false);
     if keypressed then begin
                          gombnyom;
                          exit;
@@ -99,13 +101,13 @@ procedure demo;
                                   if random(k)=0 then putpixel(719-i,j,0);
                                 end;
            end;
-         end;
+         end;}
   end;
 begin
   if (paramcount<2) or (paramstr(1)<>'Gù&âE∞6ã') then inditashiba;
   szam:=paramstr(2);
   assignfile(szam);
-  gd:=VGA;gm:=1;initgraph(gd,gm,'c:\tp7\bgi');
+  gd:=VGA;gm:=1;initgraph(gd,gm,'');
   setactivepage(1);
   setvisualpage(1);
   clearviewport;

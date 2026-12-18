@@ -77,7 +77,7 @@ procedure kiirxy(mx,my:integer;s:string);
     write(s);
   end;
 procedure kiir;
-  var kepernyo:keptip absolute $B000:0;
+  var kepernyo:keptip absolute $B800:0;
       a,b:integer;
       pot:sor;
       potkep:keptip;

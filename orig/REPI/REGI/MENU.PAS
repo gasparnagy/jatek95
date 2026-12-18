@@ -68,11 +68,11 @@ uses crt,graph,dos,zene,repunit;
      if (paramcount<2) or (paramstr(1)<>'G&‰E°6‹') then inditashiba;
      szam:=paramstr(2);
      assignfile(szam);
-     gd:=0;initgraph(gd,gm,'c:\tp7\bgi');
+     gd:=0;initgraph(gd,gm,'');
      setactivepage(0);
      setvisualpage(0);
      cleardevice;
-     setcolor(1);
+     setcolor(white);
      settextstyle(0,horizdir,18);
      settextjustify(1,1);
      outtextxy(getmaxx div 2,getmaxy div 3,'\>');
@@ -117,11 +117,11 @@ uses crt,graph,dos,zene,repunit;
        outtextxy(x1-9,y2+29,'N‚v :');
        settextstyle(2,0,4);
        settextjustify(1,0);
-       if melyik=5 then setcolor(1)
+       if melyik=5 then setcolor(white)
                    else setcolor(0);
        rectangle(x1-3,y2+28,x1+6+(x2-x1-10)div 4,y2+47);
        outtextxy(x1+1+(1+(x2-x1-10)div 4)div 2,getmaxy-4,'Ha Demo-t ¡rsz be, a g‚p j tszik.');
-       setcolor(1);
+       setcolor(white);
        settextstyle(0,horizdir,4);
        settextjustify(1,1);
        case melyik of

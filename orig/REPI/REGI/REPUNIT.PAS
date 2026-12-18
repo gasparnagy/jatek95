@@ -41,11 +41,11 @@ procedure vege;
     repeat
       ch:=upcase(readkey);
       if ch in[#77,#75,#9] then igen:=not igen;
-      if igen then setcolor(1)
+      if igen then setcolor(white)
               else setcolor(0);
       outtextxy(71,25,'¯    ®');
       if igen then setcolor(0)
-              else setcolor(1);
+              else setcolor(white);
       outtextxy(129,25,'¯    ®');
     until ch in ['I','N',#27,#13];
     if ch='I' then igen:=true;
@@ -63,7 +63,7 @@ procedure vege;
                    halt;
                  end;
     setviewport(0,0,getmaxx,getmaxy,true);
-    setcolor(1);
+    setcolor(white);
     kep:=ment;
   end;
 procedure inditashiba;
