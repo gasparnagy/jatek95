@@ -1,0 +1,694 @@
+{$A+,B-,D+,E+,F-,G-,I+,L+,N-,O-,P-,Q-,R+,S+,T-,V+,X+}
+{$M 16384,0,655360}
+uses Dos,Crt,Graph,MGraph,MTime,KeyInt,MCrt;
+Type TimeType=Array[1..4] of Word;
+     ProcType=Procedure(Kukac,X,Y:byte);
+     AjandekType=record
+                   Szam:Byte;
+                   Szoveg:Pointer;
+                   Kiiras:Byte;
+                   Lepes:Word;
+                   LepesSz:real;
+                   Szivas:Word;
+                   DHossz:ShortInt;
+                   DElet:ShortInt;
+                   DPont:Integer;
+                   Kep:Pointer;
+                   VanEgyebProc:Boolean;
+                   EgyebProc:ProcType;
+                   Zene:Pointer;
+                   ZeneHossz:Word;
+                 end;
+     TAlsoCsik=Array[0..12,0..319] of byte;
+     PAlsoCsik=^TAlsoCsik;
+     TKisKukac=object
+                 Kx,Ky:integer;
+                 KI:byte;
+                 KTimer:Word;
+                 KMode:byte;
+                 KMax:integer;
+                 Procedure Init(ax,ay:integer);
+                 Procedure Kirak;
+                 Procedure Mozg;
+                 Procedure Leptet;
+               end;
+{$I AJANDEK.INC}
+Var Old:Pointer;
+    Screen:Screen256Tip absolute $A000:0;
+    KukacTimer:TimeType;
+    SzivasTimer:TimeType;
+    SzivasMax:TimeType;
+    LepesTime:TimeType;
+    MaxAjandek:Word;
+    KElet,KOElet:Array[1..4] of ShortInt;
+    KPont,KOPont:Array[1..4] of Longint;
+    Szivas:Array[1..4] of Boolean;
+    Timer,AjandekTimer,KiirasTimer:Word;
+    Kiiras:Byte;
+    MusicTimer:byte;
+    Paused:Boolean;
+    Kiirt:Pointer;
+    Tabla:Array[1..MaxX,1..MaxY] of Byte;
+    KisKep:Array[1..10] of Pointer;
+    KKep:Array[1..4,1..4] of Pointer;
+    KPos:array[1..4,1..250,1..2] of Byte;
+    KHossz:Array[1..4] of byte;
+    Hatter:Pointer;
+    Valtott:Boolean;
+    AlsoCsik:PAlsoCsik;
+    Player2:Boolean;
+    crtmode:boolean;
+    db,MP,MI:byte;
+    KisKukac:Array[1..KisKukacNo] of TKisKukac;
+    MK:Array[1..4] of Byte;
+Procedure TKisKukac.Init(ax,ay:integer);
+  begin
+    Kx:=ax;
+    Ky:=ay;
+    Ki:=1+Random(6);
+    KTimer:=0;
+    KMode:=0;
+    KMax:=20+Random(60);
+  end;
+Procedure TKisKukac.Leptet;
+  begin
+    if KTimer<65000 then inc(KTimer);
+  end;
+Procedure TKisKukac.Kirak;
+  begin
+    if CRTMode then exit;
+    putmyimage(KX,KY-KI,KisKep[KI+2],false);
+  end;
+Procedure TKisKukac.Mozg;
+  begin
+    if CRTMode or (KTimer<KMax) then exit;
+    if not Valtott
+    then begin
+           Valtott:=True;
+           SetOutPutScreen(AlsoCsik);
+           FillChar(AlsoCsik^,SizeOf(AlsoCsik^),#0);
+         end;
+    if KMode=0
+    then begin
+           if KI=6 then begin
+                          KI:=5;
+                          KMode:=1;
+                        end
+                   else begin
+                          inc(KI);
+                          if KX<295 then inc(KX)
+                                    else KX:=0;
+                        end;
+         end
+    else begin
+           if KI=2 then begin
+                          KI:=1;
+                          KMode:=0;
+                        end
+                   else dec(KI);
+         end;
+    KTimer:=0;
+    KMax:=KMax+Random(13)-6;
+    If KMax<5 then KMax:=5;
+  end;
+Procedure Ora;Interrupt;
+  var a:byte;
+      Music:word;
+  begin
+    Inc(MusicTimer);
+    if MusicTimer<36 then exit;
+    MusicTimer:=0;
+    Inc(Timer);
+    if Kiiras>0 then inc(KiirasTimer);
+    for a:=1 to KisKukacNo do KisKukac[a].Leptet;
+    if AjandekTimer<65535 then inc(AjandekTimer);
+    For a:=1 to 4 do
+    If KukacTimer[a]<65535 then Inc(KukacTimer[a]);
+    For a:=1 to 4 do If Szivas[a] and (SzivasTimer[a]<65535)
+                     then Inc(SzivasTimer[a]);
+    if timer mod 15=0 then SetRGBPal(Brown,Random(64),Random(64),Random(64));
+  end;
+Procedure Kiir;
+  begin
+    if CrtMode or (Kiiras=0) then exit;
+{    SetTextJustify(CenterText,TopText);}
+    if Kiiras mod 2=1 then setrgbpal(248,19,0,0)
+                      else setrgbpal(248,63,10,10);
+    putmyimage(160-GetSx(Kiirt) div 2,0,Kiirt,false);
+  end;
+Procedure KellKiiras;
+  begin
+    if CrtMode or (Kiiras=0) or (KiirasTimer<400) then exit;
+    if not Valtott
+    then begin
+           Valtott:=True;
+           SetOutPutScreen(AlsoCsik);
+           FillChar(AlsoCsik^,SizeOf(AlsoCsik^),#0);
+         end;
+    dec(kiiras);
+    if Kiiras=0 then setrgbpal(248,63,10,10);
+    KiirasTimer:=0;
+  end;
+Function Get8Char(I:Integer):String;
+  var s:string[8];
+  begin
+    Str(I,S);
+    While Length(S)<8 do S:='0'+S;
+    Get8Char:=s;
+  end;
+Procedure InfoLine(M:Byte);
+  var i:byte;
+  begin
+    if crtmode then exit;
+    SetColor(69);
+    SetFillStyle(1,0);
+    If (M=1)or(KOPont[3]<>KPont[3])
+    then begin
+           SetTextJustify(LeftText,TopText);
+           Bar(60,170,130,180);
+           OutTextXY(60,172,Get8Char(KPont[3]));
+           KOPont[3]:=KPont[3];
+         end;
+    If (M=1)or(KOElet[3]<>KElet[3])
+    then begin
+           if M=1 then KOElet[3]:=0;
+{           Bar(60,180,140,190);}
+           if KElet[3]>KOElet[3] then
+             For i:=KOElet[3]+1 to KElet[3] do
+               PutMyImage((i-1)*10+60,179,Ajandek[10].Kep,True);
+           if KElet[3]<KOElet[3] then
+             For i:=KElet[3]+1 to KOElet[3] do
+               PutMyImage((i-1)*10+60,179,Hatter,true);
+           KOElet[3]:=KElet[3];
+         end;
+    if not player2 then exit;
+    If (M=1)or(KOPont[4]<>KPont[4])
+    then begin
+           SetTextJustify(RightText,TopText);
+           Bar(190,170,260,180);
+           OutTextXY(258,172,Get8Char(KPont[4]));
+           KOPont[4]:=KPont[4];
+         end;
+    If (M=1)or(KOElet[4]<>KElet[4])
+    then begin
+           if M=1 then KOElet[4]:=0;
+{           Bar(180,170,260,190);}
+           if KElet[4]>KOElet[4] then
+             For i:=KOElet[4]+1 to KElet[4] do
+               PutMyImage(248-(i-1)*10,179,Ajandek[10].Kep,true);
+           if KElet[4]<KOElet[4] then
+             For i:=KElet[4]+1 to KOElet[4] do
+               PutMyImage(248-(i-1)*10,179,Hatter,true);
+           KOElet[4]:=KElet[4];
+         end;
+  end;
+Procedure PutKukac(K:Byte);
+  Var I:Byte;
+  begin
+    if crtmode then exit;
+    PutMyImage((KPos[K,1,1]-1)*10,(KPos[K,1,2]-1)*10,KKep[K,1],True);
+    For I:=2 to KHossz[K] do
+      PutMyImage((KPos[K,I,1]-1)*10,(KPos[K,I,2]-1)*10,KKep[K,2],True);
+  end;
+Procedure MoveKukac(K,Ox,Oy:byte);
+  begin
+    if crtmode then exit;
+    PutMyImage((Ox-1)*10,(Oy-1)*10,Hatter,True);
+    PutMyImage((KPos[K,1,1]-1)*10,(KPos[K,1,2]-1)*10,KKep[K,1],False);
+    if KHossz[K]>1 then PutMyImage((KPos[K,2,1]-1)*10,(KPos[K,2,2]-1)*10,KKep[K,2],True);
+  end;
+Procedure RukvercKukac(K:Byte);
+  begin
+    if crtmode then exit;
+    PutMyImage((KPos[K,1,1]-1)*10,(KPos[K,1,2]-1)*10,KKep[K,1],True);
+    PutMyImage((KPos[K,KHossz[K],1]-1)*10,(KPos[K,KHossz[K],2]-1)*10,KKep[K,2],True);
+  end;
+Procedure Kinyul(K,X,Y,P:byte);
+  begin
+    if crtmode then exit;
+    if P=1 then PutMyImage((X-1)*10+1,(Y-1)*10+1,KKep[K,3],True)
+           else PutMyImage((X-1)*10+1,(Y-1)*10+1,KKep[K,4],True);
+  end;
+Function UresAlap(No:Byte):Boolean;
+  Begin
+    UresAlap:=(Tabla[AlapPos[No,1,1],AlapPos[No,1,2]]=0)and
+              (Tabla[AlapPos[No,2,1],AlapPos[No,2,2]]=0)and
+              (Tabla[AlapPos[No,3,1],AlapPos[No,3,2]]=0);
+  end;
+Function JoIrany(K,Ir:Byte):Boolean;
+  begin
+    If Ir=0 then begin
+                   JoIrany:=True;
+                   exit;
+                 end;
+    JoIrany:=not (Tabla[KPos[K,1,1]+Dx[Ir],KPos[K,1,2]+Dy[Ir]] in [100,K]);
+    If (K in [1,2]) and (Tabla[KPos[K,1,1]+Dx[Ir],KPos[K,1,2]+Dy[Ir]] in [1,2])
+    then JoIrany:=False;
+  end;
+Procedure KukacMegy(K,Ir:Byte);
+  Var Ox,Oy,Fx,Fy,R,I,J:Byte;
+  label vissza;
+  Begin
+    If Ir=5 then exit;
+    If Ir=0 then begin
+                   For I:=1 to KHossz[K] div 2 do
+                   begin
+                     Fx:=KPos[K,I,1];Fy:=KPos[K,I,2];
+                     KPos[K,I,1]:=KPos[K,KHossz[K]-I+1,1];
+                     KPos[K,I,2]:=KPos[K,KHossz[K]-I+1,2];
+                     KPos[K,KHossz[K]-I+1,1]:=Fx;
+                     KPos[K,KHossz[K]-I+1,2]:=Fy;
+                   end;
+                   RukvercKukac(K);
+                   exit;
+                 end;
+    Fx:=KPos[K,1,1]+Dx[Ir];
+    Fy:=KPos[K,1,2]+Dy[Ir];
+    R:=Tabla[Fx,Fy];
+    Tabla[Fx,Fy]:=K;
+    Tabla[KPos[K,KHossz[K],1],KPos[K,KHossz[K],2]]:=0;
+    Ox:=KPos[K,KHossz[K],1];
+    Oy:=KPos[K,KHossz[K],2];
+    For I:=KHossz[K]-1 downto 1 do KPos[K,I+1]:=KPos[K,I];
+    KPos[K,1,1]:=Fx;
+    KPos[K,1,2]:=Fy;
+    MoveKukac(K,Ox,Oy);
+    vissza:
+    if R<>0
+    then begin
+           Case R of
+             1..4:Begin
+                    If ((KPos[R,1,1]=Fx)and(KPos[R,1,2]=Fy))
+                    then Begin
+                           KPont[K]:=KPont[K]+500;
+                           If (Random(100)=0)and(K>2)
+                           then begin
+                                  Inc(KElet[K]);
+                                  Kiirt:=Ajandek[10].Szoveg;
+                                  Kiiras:=4;
+                                  KiirasTimer:=0;
+                                end;
+                           K:=R;
+                           R:=100;
+                           Goto Vissza;
+                         end;
+                    For I:=2 to KHossz[R] do
+                      if (KPos[R,I,1]=Fx)and(KPos[R,I,2]=Fy) then break;
+                    For J:=I+1 to KHossz[R] do Tabla[KPos[R,J,1],KPos[R,J,2]]:=6;
+                    For J:=I+1 to KHossz[R] do Kinyul(R,KPos[R,J,1],KPos[R,J,2],2);
+                    KHossz[R]:=I-1;
+                    R:=6;
+                    Goto Vissza;
+                  end;
+             5..15:Begin
+                    sound(3000);delay(20);nosound;
+                    KPont[K]:=KPont[K]+Ajandek[R].DPont;
+                    If Ajandek[R].Lepes<>65535 then LepesTime[K]:=Ajandek[R].Lepes;
+                    If Ajandek[R].LepesSz<>-1
+                    then LepesTime[K]:=Round(LepesTime[K]*Ajandek[R].LepesSz);
+                    If Ajandek[R].Szivas<>65535
+                    then begin
+                           Szivas[K]:=True;
+                           SzivasMax[K]:=Ajandek[R].Szivas;
+                           SzivasTimer[K]:=0;
+                         end;
+                    If Ajandek[R].DHossz>0
+                    then begin
+                           For i:=KHossz[K]+1 to KHossz[K]+Ajandek[R].DHossz do
+                           begin
+                             KPos[K,i,1]:=KPos[K,i-1,1];
+                             KPos[K,i,2]:=KPos[K,i-1,2];
+                           end;
+                         end;
+                    If Ajandek[R].DHossz<0
+                    then begin
+                           If KHossz[K]+Ajandek[R].DHossz<=1 then begin
+                                                                    Tabla[Fx,Fy]:=6;
+                                                                    Kinyul(K,Fx,Fy,1);
+                                                                    R:=100;
+                                                                    Goto Vissza;
+                                                                  end;
+                           For i:=KHossz[K] downto KHossz[K]+Ajandek[R].DHossz+1 do
+                           Tabla[KPos[K,i,1],KPos[K,i,2]]:=6;
+                           For i:=KHossz[K] downto KHossz[K]+Ajandek[R].DHossz+1 do
+                           Kinyul(K,KPos[K,i,1],KPos[K,i,2],i);
+                         end;
+                    KHossz[K]:=KHossz[K]+Ajandek[R].DHossz;
+                    If Ajandek[R].DElet>0 then KElet[K]:=KElet[K]+Ajandek[R].DElet;
+                    If Ajandek[R].DElet<0
+                    then begin
+                           KElet[K]:=KElet[K]+Ajandek[R].DElet+1;
+                           Tabla[Fx,Fy]:=6;
+                           Kinyul(K,Fx,Fy,1);
+                           R:=100;
+                           Goto Vissza;
+                         end;
+                    If @Ajandek[R].EgyebProc<>nil
+                    then begin
+                           {gotoxy(1,24);write(k,'  ',fx,':',fy);}
+                           Ajandek[R].EgyebProc(K,Fx,Fy);
+                         end;
+                    If Ajandek[R].Szoveg<>nil then begin
+                                                     Kiirt:=Ajandek[R].Szoveg;
+                                                     Kiiras:=Ajandek[R].Kiiras;
+                                                     if (K<2) and (R in [10,15])
+                                                     then Kiiras:=0;
+                                                     KiirasTimer:=0;
+                                                   end;
+                  end;
+             100:begin
+                   Sound(2000);delay(80);nosound;
+                   if (K>2) and (KElet[K]<=0) and (not OrokElet)then Vege;
+                   if KElet[K]>0 then Dec(KElet[K]);
+                   J:=0;
+                   Repeat
+                     i:=Random(4)+1;
+                     inc(j);
+                   until ((not (Tabla[AlapPos[I,1,1],AlapPos[I,1,2]] in [1..4]))and
+                          (not (Tabla[AlapPos[I,2,1],AlapPos[I,2,2]] in [1..4]))and
+                          (not (Tabla[AlapPos[I,3,1],AlapPos[I,3,2]] in [1..4])))or
+                          (j>50);
+                   for j:=2 to KHossz[K] do Tabla[KPos[K,J,1],KPos[K,J,2]]:=6;
+                   for j:=2 to KHossz[K] do Kinyul(K,KPos[K,J,1],KPos[K,J,2],2);
+                   KHossz[K]:=3;
+                   For J:=1 to 3 do begin
+                                      KPos[K,J,1]:=Alappos[I,J,1];
+                                      KPos[K,J,2]:=Alappos[I,J,2];
+                                      Tabla[KPos[K,J,1],KPos[K,J,2]]:=K;
+                                    end;
+                   LepesTime[K]:=NormalLepes[K];
+                   Szivas[K]:=False;
+                   PutKukac(K);
+                 end;
+           end;
+           InfoLine(0);
+         end;
+  end;
+Procedure AjandekKirak(I:Integer);
+  var x,y:byte;
+      l:longint;
+  begin
+    l:=0;
+    repeat
+      x:=Random(MaxX)+1;
+      y:=Random(MaxY)+1;
+      inc(l);
+      If l>=10000 then exit;
+    until Tabla[x,y]=0;
+    Tabla[x,y]:=Ajandek[I].Szam;
+    if crtmode then exit;
+    PutMyImage((X-1)*10,(Y-1)*10,Ajandek[I].Kep,True);
+  end;
+Procedure Spree(Kukac,X,Y:byte);
+  var i:integer;
+  begin
+    for i:=1 to 15 do AjandekKirak(12);
+  end;
+Procedure Kod(Kukac,X,Y:byte);
+  begin
+    if Kukac>2 then SzivasMax[Kukac]:=500;
+  end;
+Function GetGepKukacIrany(K:Byte):Byte;
+  var Max,T:Longint;
+      M,I,J:Byte;
+  begin
+    Max:=2000;
+    GetGepKukacIrany:=0;
+    For M:=3 to Ord(Player2)+3 do
+      For I:=1 to KHossz[M] do
+        For J:=1 to 4 do
+          Begin
+            If not JoIrany(K,J) then Continue;
+            T:=Sqr((KPos[K,1,1]+Dx[J])-(KPos[M,I,1]))+
+               Sqr((KPos[K,1,2]+Dy[J])-(KPos[M,I,2]));
+            If T<=Max then begin
+                             GetGepKukacIrany:=J;
+                             Max:=T;
+                           end;
+          end;
+    KukacTimer[K]:=0;
+  end;
+Function GetPlayerIrany(K:Byte):Byte;
+  var I:Byte;
+  begin
+    If Key[Keys[K,5]] then begin
+                             repeat until not Key[Keys[K,5]];
+                             GetPlayerIrany:=0;
+                             KukacTimer[K]:=0;
+                             exit;
+                           end;
+    For I:=1 to 4 Do
+      If Key[Keys[K,I]] and JoIrany(K,I) then begin
+                                                GetPlayerIrany:=I;
+                                                KukacTimer[K]:=0;
+                                                exit;
+                                              end;
+    GetPlayerIrany:=5;
+  end;
+Procedure InitPictures;
+  var s:string;
+      i,j,size:Word;
+      T:Text;
+      F:file;
+      sx,sy:word;
+      p:pointer;
+  begin
+    { A t bla adatainak beolvas sa }
+    FillChar(Tabla,sizeof(tabla),#0);
+    Assign(T,'TABLA.DAT');
+    Reset(T);
+    For i:=1 to MaxY do
+    Begin
+      Readln(T,S);
+      For J:=1 to MaxX do
+        If S[J*2]='#' Then Tabla[J,I]:=100;
+    end;
+    Close(T);
+
+    { Az aj nd‚kok k‚peinek beolvas sa }
+    Assign(F,'PIC2.DAT');
+    Reset(F,1);
+
+    {*****  A t bla fel‚p¡t‚se  *****}
+    ReadImageFromFile(F,P);
+    ReadImageFromFile(F,Hatter);
+    for i:=1 to maxx do
+      for j:=1 to maxy do
+        if tabla[i,j]=100 then putmyimage((i-1)*10,(j-1)*10,p,true);
+    FreeImage(P);
+
+    ReadImageFromFile(F,KisKep[1]);
+    ReadImageFromFile(F,KisKep[2]);
+
+    for i:=1 to 4 do
+      for j:=1 to 4 do ReadImageFromFile(F,KKep[i,j]);
+
+    for i:=5 to 15 do ReadImageFromFile(F,Ajandek[i].Kep);
+    ReadImageFromFile(F,Ajandek[5].Szoveg);
+    ReadImageFromFile(F,Ajandek[14].Szoveg);
+    ReadImageFromFile(F,Ajandek[13].Szoveg);
+    ReadImageFromFile(F,Ajandek[11].Szoveg);
+    ReadImageFromFile(F,Ajandek[10].Szoveg);
+    ReadImageFromFile(F,KisKep[9]);
+    ReadImageFromFile(F,Ajandek[15].Szoveg);
+    ReadImageFromFile(F,KisKep[10]);
+    close(F);
+
+    Assign(F,'KUKAC.DAT');
+    Reset(F,1);
+    For i:=3 to 8 do ReadImageFromFile(F,KisKep[i]);
+    Close(F);
+
+
+
+    {*****  Az inform ci¢s r‚sz fel‚p¡t‚se  *****}
+    SetRGBPal(254, 7, 8,61);SetRGBPal(253,38,38,62);
+    SetRGBPal(252,62,59, 7);SetRGBPal(251, 0,50,50);
+    SetRGBPal(250, 0,55, 0);SetRGBPal(249, 0,40, 0);
+    setcolor(58);
+    putmyimage(0,172,kiskep[1],false);
+    settextjustify(lefttext,toptext);
+    outtextxy(20,172,'pont:');
+    outtextxy(20,181,'‚let:');
+    if Player2 then
+    begin
+      putmyimage(304,172,kiskep[2],false);
+      settextjustify(righttext,toptext);
+      outtextxy(300,172,':pont');
+      outtextxy(300,181,':‚let');
+    end;
+    setrgbpal(248,63,10,10);
+    InfoLine(1);
+
+    if crtmode then begin
+                      closegraph;
+                      cursoroff;
+                    end;
+
+    PutKukac(1);
+    PutKukac(2);
+    PutKukac(3);
+    If Player2 then PutKukac(4);
+  end;
+procedure param;
+  begin
+    Player2:=False;
+    if paramcount<>2 then halt(8);
+    if paramstr(1)<>'úõðëæáÜ×ÒÍÈ' then halt(8);
+    if paramstr(2)='2' then player2:=true
+                       else if paramstr(2)<>'1' then halt(8);
+  end;
+Procedure Start;
+  var I,J:Byte;
+  begin
+    FillChar(KukacTimer,SizeOf(KukacTimer),#0);
+    FillChar(SzivasTimer,SizeOf(SzivasTimer),#0);
+    FillChar(Szivas,SizeOf(Szivas),#0);
+    FillChar(KHossz,SizeOf(KHossz),#3);
+    FillChar(KPont,SizeOf(KPont),#0);
+    FillChar(KElet,SizeOf(KElet),#3);
+
+    Randomize;
+    Timer:=0;
+    MusicTimer:=1;
+{    SetMusic(nil,0);}
+    Paused:=FALSE;
+    KiirasTimer:=0;
+    Kiiras:=0;
+    Player2:=False;
+    Valtott:=False;
+{    Param;}
+    LepesTime:=NormalLepes;
+    MaxAjandek:=7000;
+    AjandekTimer:=0;
+    New(AlsoCsik);
+    for i:=1 to KisKukacNo do KisKukac[I].Init(i*30,7);
+
+    crtmode:=false;
+{    crtmode:=true;{}
+
+    CheckBreak:=FALSE;
+    SetTimerHz(22050);
+    getintvec($1c,Old);
+    setintvec($1c,@ora);
+    initkey;
+
+    For I:=1 to 4 do
+      For J:=1 to 3 do begin
+                         KPos[I,J,1]:=AlapPos[I,J,1];
+                         KPos[I,J,2]:=AlapPos[I,J,2];
+                       end;
+
+    bgi:='';
+    initgr(SVGA256,0);
+    InitPictures;
+    For I:=1 to 3+Ord(Player2) do
+      For J:=1 to 3 do Tabla[KPos[I,J,1],KPos[I,J,2]]:=I;
+  end;
+
+Procedure Vege;
+  begin
+    EndKey;
+    SetDefaultTimer;
+    SetTimeFromCMOS;
+    setintvec($1c,old);
+    Dispose(AlsoCsik);
+    if crtmode then cursoron;
+    if paramstr(2)='2'
+    then begin
+           if KPont[3]>KPont[4]
+           then Halt(1)
+           else if KPont[3]=KPont[4] then Halt(3)
+                                     else Halt(2);
+         end
+    else Halt(0);
+  end;
+begin
+  Start;
+{  Kiiras:=250;
+  KiirasTimer:=0;
+  Kiirt:=Ajandek[5].Szoveg;}
+  Repeat
+    For MI:=1 to KisKukacNo do KisKukac[MI].Mozg;
+    KellKiiras;
+    if Valtott
+    then begin
+           For MI:=1 to KisKukacNo do KisKukac[MI].Kirak;
+           Kiir;
+           Valtott:=False;
+           Move(AlsoCsik^,Ptr($A000,320*188)^,SizeOf(AlsoCsik^));
+           SetOutPutScreen(@Screen);
+         end;
+    if AjandekTimer>=MaxAjandek
+    then begin
+           MaxAjandek:=Random(11000)+100;
+           AjandekTimer:=0;
+           MI:=Random(11)+5;
+           if (MI=15)and(Random(3)<>0) then MI:=Random(11)+5;
+           AjandekKirak(MI);
+         end;
+    For MI:=1 to 4 do
+      if Szivas[MI] and (SzivasTimer[MI]>=SzivasMax[MI]) then begin
+                                               LepesTime[MI]:=NormalLepes[MI];
+                                               Szivas[MI]:=False;
+                                             end;
+    db:=0;
+    If KukacTimer[1]>=LepesTime[1] then Begin
+                                          Inc(db);
+                                          MK[db]:=1;
+                                        end;
+    If KukacTimer[2]>=LepesTime[2] then Begin
+                                          Inc(db);
+                                          MK[db]:=2;
+                                        end;
+    If KukacTimer[3]>=LepesTime[3] then Begin
+                                          Inc(db);
+                                          MK[db]:=3;
+                                        end;
+    If Player2 and (KukacTimer[4]>=LepesTime[4]) then Begin
+                                                        Inc(db);
+                                                        MK[db]:=4;
+                                                      end;
+    While (db>0) and (Paused=FALSE) do
+    begin
+      MP:=Random(db)+1;
+      if MK[MP]<3 then KukacMegy(MK[MP],GetGepKukacIrany(MK[MP]))
+                  else KukacMegy(MK[MP],GetPlayerIrany(MK[MP]));
+      For MI:=MP+1 To db do MK[MI-1]:=MK[MI];
+      Dec(db);
+    end;
+{    if not crtmode and key[ckey]
+    then begin
+           crtmode:=true;
+           closegraph;
+           cursoroff;
+         end;}
+    if crtmode then
+    begin
+      for mp:=1 to maxy do
+      begin
+        gotoxy(1,mp);
+        for mi:=1 to maxx do
+        begin
+          {if mi mod 2 =0 then textcolor(white)
+                         else textcolor(lightgray);}
+          textcolor(lightgray);
+          if tabla[mi,mp]<100 then if tabla[mi,mp]=0 then
+                                        write('úú')
+                                   else write(tabla[mi,mp]:2)
+                              else begin
+                                     textcolor(white);
+                                     write(tabla[mi,mp]-20:2);
+                                   end;
+        end;
+      end;
+    end;
+    If Key[PKey]
+    then begin
+           Paused:=Not Paused;
+           Repeat until Not Key[PKey];
+           {SavePalette('Kimittud.pal');}
+         end;
+  Until Key[1];
+  Vege;
+end.
