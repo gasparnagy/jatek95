@@ -28,8 +28,44 @@ function storageKeys() {
 }
 const memory = new Map(); // when localStorage is unavailable
 
-const run = new URLSearchParams(location.search).get("run") ?? "bomba";
-const runtime = await dotnet.withApplicationArguments(run).create();
+// Language: Hungarian is the original, English is a translation. A ?lang= link wins,
+// then the last choice on the switcher, then the browser's language.
+const params = new URLSearchParams(location.search);
+const LANG_KEY = "jatek95-lang";
+const lang = ["hu", "en"].find((l) => l === params.get("lang"))
+  ?? ["hu", "en"].find((l) => l === storageGet(LANG_KEY))
+  ?? ((navigator.languages ?? [navigator.language]).some((l) => /^hu\b/i.test(l ?? "")) ? "hu" : "en");
+
+const pageTexts = {
+  hu: {
+    loading: ".NET indul…",
+    help: "Kattints a képernyőre, ha nem reagál · Hang: Scroll Lock (vagy kattints rá) · Parancsok: HELP",
+    scrollTitle: "Kattints: hang be/ki (Scroll Lock)",
+    keyboard: "Billentyűzet",
+  },
+  en: {
+    loading: "Starting .NET…",
+    help: "Click the screen if it does not respond · Sound: Scroll Lock (or click it) · Commands: HELP",
+    scrollTitle: "Click: sound on/off (Scroll Lock)",
+    keyboard: "Keyboard",
+  },
+}[lang];
+document.documentElement.lang = lang;
+document.querySelectorAll("[data-text]").forEach((e) => { e.textContent = pageTexts[e.dataset.text]; });
+document.querySelectorAll("[data-title]").forEach((e) => { e.title = pageTexts[e.dataset.title]; });
+
+// The switcher restarts the whole thing in the other language.
+for (const a of document.querySelectorAll("#lang a")) {
+  a.classList.toggle("current", a.dataset.lang === lang);
+  if (a.dataset.lang === lang) a.setAttribute("aria-current", "true");
+  const url = new URL(location.href);
+  url.searchParams.set("lang", a.dataset.lang);
+  a.href = url.search;
+  a.addEventListener("click", () => storageSet(LANG_KEY, a.dataset.lang));
+}
+
+const run = params.get("run") ?? "bomba";
+const runtime = await dotnet.withApplicationArguments(run, lang).create();
 
 runtime.setModuleImports("main.js", {
   now: () => performance.now(),
@@ -80,7 +116,7 @@ document.getElementById("led-scroll").addEventListener("click", () => {
   net.ToggleScrollLock();
 });
 
-touch = new TouchKeys(document.getElementById("touch"), net, () => speaker.unlock());
+touch = new TouchKeys(document.getElementById("touch"), net, () => speaker.unlock(), pageTexts.keyboard);
 if (pendingTouch) touch.show(JSON.parse(pendingTouch));
 
 const frame = (now) => {

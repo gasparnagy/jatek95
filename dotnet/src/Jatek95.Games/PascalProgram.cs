@@ -29,6 +29,16 @@ public abstract class PascalProgram(Machine m)
     protected string ParamStr(int i) => M.ParamStr(i);
     protected int IOResult() => M.IoResult();
     protected static char Chr(int b) => Cwi2.Chr(b);
+
+    /// <summary>Is the program running in English?</summary>
+    protected bool English => M.Language == Language.English;
+
+    /// <summary>
+    /// The original Hungarian text, or its English translation when the program runs in
+    /// English. A shorter translation is padded to the length of the original, so it
+    /// overwrites the same part of the screen.
+    /// </summary>
+    protected string L(string hu, string en) => English ? en.PadRight(hu.Length) : hu;
     protected static string Fmt(object v, int width) => Pascal.Fmt(v, width);
     protected static string Short(string s, int n) => Pascal.Short(s, n);
 

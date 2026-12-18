@@ -9,7 +9,8 @@ const SCROLL_LOCK = 0x10;
 export class TouchKeys {
   flags = 0;
 
-  constructor(host, net, onActivity) {
+  constructor(host, net, onActivity, keyboardTitle = "Billentyűzet") {
+    this.keyboardTitle = keyboardTitle;
     this.net = net;
     this.onActivity = onActivity;
     this.row = document.createElement("div");
@@ -63,7 +64,7 @@ export class TouchKeys {
     if (spec.typing) {
       this.row.append(this.button("⌨", false, (down) => {
         if (down) this.input.focus();
-      }, "Billentyűzet"));
+      }, this.keyboardTitle));
     }
     this.row.append(...wide); // the big key goes on its own row at the bottom, under the thumb
     this.setFlags(this.flags);

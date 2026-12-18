@@ -3,17 +3,27 @@ using Jatek95.Dos;
 namespace Jatek95.Games;
 
 /// <summary>A program on the C:\JATEK disk, with its on-screen keys for phones.</summary>
-public sealed record ProgramEntry(Dos.Program Run, string About, IReadOnlyList<TouchKey> Keys, string? ScrollLock = null);
+public sealed record ProgramEntry(Dos.Program Run, Text About, IReadOnlyList<ProgramKey> Keys, Text? ScrollLock = null);
+
+/// <summary>An on-screen key of a program: the key it presses and its label.</summary>
+public sealed record ProgramKey(string Key, Text Label, bool Wide = false)
+{
+    public TouchKey In(Language language) => new(Key, Label.In(language), Wide);
+}
 
 /// <summary>A very small COMMAND.COM: a prompt in C:\JATEK that starts the ported programs.</summary>
 public static class Shell
 {
     public static readonly IReadOnlyDictionary<string, ProgramEntry> Programs = new Dictionary<string, ProgramEntry>
     {
-        ["BOMBA"] = new(Bomba.Bomba.Run, "bombázós játék (1992)   BOMBA [max. házmagasság]  BOMBA /?",
-            [new("Escape", "Esc"), new("p", "Szünet"), new("Enter", "Enter"), new(" ", "Lövés", Wide: true)],
-            ScrollLock: "Hang"),
-        ["CSUCSNEZ"] = new(Bomba.Csucsnez.Run, "a BOMBA csúcstartói", [new("Enter", "Tovább")]),
+        ["BOMBA"] = new(Bomba.Bomba.Run,
+            new("bombázós játék (1992)   BOMBA [max. házmagasság]  BOMBA /?",
+                "Bomb, a bombing game (1992)   BOMBA [max. house height]  BOMBA /?"),
+            [new("Escape", new("Esc", "Esc")), new("p", new("Szünet", "Pause")), new("Enter", new("Enter", "Enter")),
+             new(" ", new("Lövés", "Fire"), Wide: true)],
+            ScrollLock: new("Hang", "Sound")),
+        ["CSUCSNEZ"] = new(Bomba.Csucsnez.Run, new("a BOMBA csúcstartói", "the BOMBA high scores"),
+            [new("Enter", new("Tovább", "Next"))]),
     };
 
     const string Prompt = "C:\\JATEK>";
@@ -37,7 +47,7 @@ public static class Shell
         var cmd = ProgramName(line) ?? throw new ArgumentException($"unknown program: {line}");
         var p = Programs[cmd];
         // Typing is offered too: the high-score list asks for a name.
-        m.Host.ShowTouchKeys(p.Keys, typing: true, p.ScrollLock);
+        m.Host.ShowTouchKeys([.. p.Keys.Select(k => k.In(m.Language))], typing: true, p.ScrollLock?.In(m.Language));
         return await m.Run(p.Run, $"C:\\JATEK\\{cmd}.EXE", words.Skip(1));
     }
 
@@ -83,8 +93,8 @@ public static class Shell
             else if (cmd is "DIR" or "HELP" or "?")
             {
                 crt.WriteLn();
-                foreach (var (name, p) in Programs) crt.WriteLn($"  {name,-9} {p.About}");
-                crt.WriteLn($"  {"CLS",-9} képernyőtörlés");
+                foreach (var (name, p) in Programs) crt.WriteLn($"  {name,-9} {p.About.In(m.Language)}");
+                crt.WriteLn($"  {"CLS",-9} {new Text("képernyőtörlés", "clear the screen").In(m.Language)}");
             }
             else
             {

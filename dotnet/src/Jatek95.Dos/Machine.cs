@@ -15,6 +15,10 @@ public delegate Task Program(Machine m);
 public sealed class Machine
 {
     public IHost Host { get; }
+
+    /// <summary>The language of the programs' texts (set before a program starts).</summary>
+    public Language Language { get; set; } = Language.Hungarian;
+
     public Clock Clock { get; }
     public Keyboard Keyboard { get; }
     public Speaker Speaker { get; }

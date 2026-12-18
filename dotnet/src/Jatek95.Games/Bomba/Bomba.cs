@@ -11,7 +11,7 @@ namespace Jatek95.Games.Bomba;
 /// on purpose (shared global loop variables, the "goto ende" jump, the speed that
 /// gets *slower* after level 35...), so that the game behaves the same.
 /// The Pascal globals are fields and the procedures are methods, with their
-/// original names.
+/// original names. Texts are <c>L("original", "English")</c>.
 /// </remarks>
 public sealed class Bomba(Machine m) : PascalProgram(m)
 {
@@ -32,14 +32,14 @@ public sealed class Bomba(Machine m) : PascalProgram(m)
     void Info()
     {
         WriteLn();
-        WriteLn("    Ebben a játékban az egyre alacsonyabban szálló repülögépböl kell ");
-        WriteLn("  bombákat kidobni a házakra. Ha nekikmész meghalsz, de ha sikerül ");
-        WriteLn("  teljesen lebombázni kapsz 40 pontot, és egy nehezebb pályán foly-");
-        WriteLn("  tathatod. Pontot a bombázással is szerezhetsz(1 találat 1 pont).");
-        WriteLn("  Összesen 3 repülöd van és 200 pontonként ujjabbat kapsz. Végül a");
-        WriteLn("  csúcstartók listájára is felkerülhetsz.");
+        WriteLn(L("    Ebben a játékban az egyre alacsonyabban szálló repülögépböl kell ", "    In this game you drop bombs on the houses from a plane that flies"));
+        WriteLn(L("  bombákat kidobni a házakra. Ha nekikmész meghalsz, de ha sikerül ", "  lower and lower. If you fly into a house you die, but if you"));
+        WriteLn(L("  teljesen lebombázni kapsz 40 pontot, és egy nehezebb pályán foly-", "  flatten them all you get 40 points and go on to a harder level."));
+        WriteLn(L("  tathatod. Pontot a bombázással is szerezhetsz(1 találat 1 pont).", "  Bombing scores points too (1 hit 1 point)."));
+        WriteLn(L("  Összesen 3 repülöd van és 200 pontonként ujjabbat kapsz. Végül a", "  You have 3 planes in all, and you get a new one every 200 points."));
+        WriteLn(L("  csúcstartók listájára is felkerülhetsz.", "  At the end you can get onto the high-score list too."));
         WriteLn();
-        WriteLn("                               Sok sikert kíván : Nagy Gáspár ");
+        WriteLn(L("                               Sok sikert kíván : Nagy Gáspár ", "                                  Good luck! Gáspár Nagy"));
         WriteLn();
     }
 
@@ -92,7 +92,7 @@ public sealed class Bomba(Machine m) : PascalProgram(m)
         {
             elet = elet + 1;
             GotoXY(1, 1);
-            Write("          Kaptál egy életet !           ");
+            Write(L("          Kaptál egy életet !           ", "          You got a new plane !"));
             await Zene();
             for (int k = 1; k <= elet; k++)
             {
@@ -162,11 +162,11 @@ public sealed class Bomba(Machine m) : PascalProgram(m)
         {
             string sz = b switch
             {
-                1 => "Nem tudom létrehozni a szükséges file-t !",
-                2 => "Nem tudom megnyitni a szükséges file-t !",
-                3 => "Nem tudok olvasni a file-ból !",
-                4 => "Hiba a file müveletnél !",
-                5 => "Nem tudok írni a file-ba !",
+                1 => L("Nem tudom létrehozni a szükséges file-t !", "I can't create the file I need !"),
+                2 => L("Nem tudom megnyitni a szükséges file-t !", "I can't open the file I need !"),
+                3 => L("Nem tudok olvasni a file-ból !", "I can't read from the file !"),
+                4 => L("Hiba a file müveletnél !", "Error in a file operation !"),
+                5 => L("Nem tudok írni a file-ba !", "I can't write to the file !"),
                 _ => "",
             };
             GotoXY(40 - sz.Length / 2, 22); Write(sz, Chr(7));
@@ -190,7 +190,7 @@ public sealed class Bomba(Machine m) : PascalProgram(m)
         {
             TextBackground(0); TextColor(2); ClrScr();
             TextBackground(0); TextColor(2);
-            GotoXY(26, 6); Write("╔═══ Csúcstartók ═══╗");
+            GotoXY(26, 6); Write(L("╔═══ Csúcstartók ═══╗", "╔═══ High scores ═══╗"));
             for (int c = 1; c <= 12; c++)
             {
                 GotoXY(26, 6 + c);
@@ -279,7 +279,7 @@ public sealed class Bomba(Machine m) : PascalProgram(m)
             if (beir)
             {
                 GotoXY(8, 22);
-                Write("Sajnos a file nem írható, így nem fogsz felkerülni a listára !", Chr(7));
+                Write(L("Sajnos a file nem írható, így nem fogsz felkerülni a listára !", "Sorry, the file can't be written, so you won't get on the list !"), Chr(7));
                 await Delay(1000);
             }
             f.Close();
@@ -310,16 +310,17 @@ public sealed class Bomba(Machine m) : PascalProgram(m)
         ClrScr();
         GotoXY(1, 3);
         Info();
-        WriteLn("    Lövés :    Space");
-        WriteLn("    Kilépés :  Esc");
-        WriteLn("    Hang :     Scroll Lock");
-        WriteLn("    Szünet :   Minden egyéb gomb");
+        WriteLn(L("    Lövés :    Space", "    Fire :     Space"));
+        WriteLn(L("    Kilépés :  Esc", "    Quit :     Esc"));
+        WriteLn(L("    Hang :     Scroll Lock", "    Sound :    Scroll Lock"));
+        WriteLn(L("    Szünet :   Minden egyéb gomb", "    Pause :    Any other key"));
         WriteLn();
         WriteLn();
-        WriteLn("                    Nyomj ENTER-t ha kezdhetjük !");
+        WriteLn(L("                    Nyomj ENTER-t ha kezdhetjük !", "                    Press ENTER when you are ready !"));
         await ReadLn();
         job[1] = 6; job[2] = 4; job[3] = 25; job[4] = 157;
-        szoveg = Short("                                       Copyright (c) Nagy Gáspár, 1992                            ", 79);
+        szoveg = Short(L("                                       Copyright (c) Nagy Gáspár, 1992                            ",
+                          "                                       Copyright (c) Gáspár Nagy, 1992                            "), 79);
         Randomize();
         gyors = 50;
         elet = 3;
@@ -336,12 +337,12 @@ public sealed class Bomba(Machine m) : PascalProgram(m)
             haz[1] = 0;
             Rajz();
             TextBackground(Crt.Blue);
-            GotoXY(77, 2);
-            Write("pont");
+            GotoXY(English ? 76 : 77, 2);
+            Write(L("pont", "score"));
             GotoXY(77, 3);
             Write(pont);
             GotoXY(76, 6);
-            Write("pálya");
+            Write(L("pálya", "level"));
             GotoXY(76, 7);
             Write(Fmt(palya, 3));
             GotoXY(76, 9);
@@ -396,17 +397,17 @@ public sealed class Bomba(Machine m) : PascalProgram(m)
                     GotoXY(1, 2);
                     if (Biztat())
                     {
-                        WriteLn("             Nekimentél,                ");
-                        WriteLn("    de bíztatásul kapsz 10 pontot !     ");
+                        WriteLn(L("             Nekimentél,                ", "             You crashed,"));
+                        WriteLn(L("    de bíztatásul kapsz 10 pontot !     ", "  but here are 10 points to cheer you !"));
                         await Delay(900);
                         await Porget(10);
                     }
-                    else WriteLn("              Nekimentél !              ");
+                    else WriteLn(L("              Nekimentél !              ", "              You crashed !"));
                     elet = elet - 1;
                     switch (elet)
                     {
-                        case 1: WriteLn("    Vigyázz, ez az utolosó repülöd !    "); break;
-                        case 2: WriteLn("   Még két repülövel próbálkozhatsz !   "); break;
+                        case 1: WriteLn(L("    Vigyázz, ez az utolosó repülöd !    ", "    Careful, this is your last plane !")); break;
+                        case 2: WriteLn(L("   Még két repülövel próbálkozhatsz !   ", "   You can still try with two planes !")); break;
                     }
                     if (elet != 0) await ReadLn();
                     mag = 25;
@@ -440,8 +441,8 @@ public sealed class Bomba(Machine m) : PascalProgram(m)
                         haz[h + 1] -= 2;
                         if (haz[h + 1] < 0) haz[h + 1] = 0;
                         bomba = false;
-                        GotoXY(77, 2);
-                        Write("pont");
+                        GotoXY(English ? 76 : 77, 2);
+                        Write(L("pont", "score"));
                         GotoXY(77, 3);
                         Write(pont);
                         bomb = (byte)job[Random(4) + 1];
@@ -461,9 +462,9 @@ public sealed class Bomba(Machine m) : PascalProgram(m)
                 if (hazmax < 35) hazmax++;
                 else gyors++;
                 GotoXY(1, 2);
-                WriteLn("            Ez sikerült !            ");
-                WriteLn("        Jön a következö menet        ");
-                WriteLn("       Jutalom : 40 plusszpont       ");
+                WriteLn(L("            Ez sikerült !            ", "            You made it !"));
+                WriteLn(L("        Jön a következö menet        ", "        Here comes the next round"));
+                WriteLn(L("       Jutalom : 40 plusszpont       ", "       Reward : 40 bonus points"));
                 await Delay(800);
                 await Porget(40);
                 await ReadLn();
@@ -471,8 +472,8 @@ public sealed class Bomba(Machine m) : PascalProgram(m)
         } while (elet != 0);
         GotoXY(1, 1);
         WriteLn("                                           ");
-        WriteLn("       Elfogyott az összes repülöd !       ");
-        WriteLn("                 V É G E !                 ");
+        WriteLn(L("       Elfogyott az összes repülöd !       ", "       You have run out of planes !"));
+        WriteLn(L("                 V É G E !                 ", "             G A M E   O V E R !"));
         WriteLn("                                           ");
         await ReadLn();
         await Csucs();
