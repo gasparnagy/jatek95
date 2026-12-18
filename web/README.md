@@ -27,6 +27,7 @@ line, keeping the Pascal structure, names and quirks.
 | `speaker.ts` | PC speaker: square wave with the PIT divisor `1193180 div Hz`, scheduled on the audio clock |
 | `clock.ts` | Time: each `Delay(ms)` advances a virtual clock exactly, so timing does not drift and sound lines up |
 | `files.ts`, `disk.ts` | Pascal typed files (`file of T`) with `{$I-}`/`IOResult`, stored in the browser's localStorage |
+| `touchkeys.ts` | On phones and tablets: big buttons for the keys the running program needs (set per program in `shell.ts`), Scroll Lock, and a button that opens the phone's keyboard for typing |
 | `pascal.ts` | `Random` (TP's generator), `Write(x:n)` formatting, `string[n]` truncation |
 
 Programs are `async` functions: blocking DOS calls (`Delay`, `ReadKey`,

@@ -13,20 +13,20 @@ export const KB_NUM = 0x20;
 export const KB_CAPS = 0x40;
 export const KB_INSERT = 0x80;
 
-interface Key {
+export interface Key {
   ascii: number;
   scan: number;
 }
 
 // Scan codes of keys that have no ASCII value (they read as #0 + scan code).
-const EXTENDED: Record<string, number> = {
+export const EXTENDED: Record<string, number> = {
   F1: 0x3b, F2: 0x3c, F3: 0x3d, F4: 0x3e, F5: 0x3f, F6: 0x40, F7: 0x41, F8: 0x42,
   F9: 0x43, F10: 0x44, F11: 0x85, F12: 0x86,
   Home: 0x47, ArrowUp: 0x48, PageUp: 0x49, ArrowLeft: 0x4b, ArrowRight: 0x4d,
   End: 0x4f, ArrowDown: 0x50, PageDown: 0x51, Insert: 0x52, Delete: 0x53,
 };
 
-const SPECIAL: Record<string, Key> = {
+export const SPECIAL: Record<string, Key> = {
   Enter: { ascii: 13, scan: 0x1c },
   Escape: { ascii: 27, scan: 0x01 },
   Backspace: { ascii: 8, scan: 0x0e },
@@ -125,9 +125,20 @@ export class Keyboard {
     if (!key) return;
     e.preventDefault();
     if (e.repeat) return; // we do our own typematic repeat at the BIOS rate
+    this.press(key, e.code);
+  }
+
+  private keyUp(e: KeyboardEvent): void {
+    this.updateShift(e);
+    this.release(e.code);
+  }
+
+  /** A key goes down and stays down (repeating at the BIOS rate) until release(id). */
+  press(key: Key, id: string): void {
+    this.onActivity();
     this.stopRepeat();
     this.push(key);
-    this.heldCode = e.code;
+    this.heldCode = id;
     const repeat = () => {
       this.push(key);
       this.repeatTimer = window.setTimeout(repeat, REPEAT_RATE);
@@ -135,9 +146,17 @@ export class Keyboard {
     this.repeatTimer = window.setTimeout(repeat, REPEAT_DELAY);
   }
 
-  private keyUp(e: KeyboardEvent): void {
-    this.updateShift(e);
-    if (e.code === this.heldCode) this.stopRepeat();
+  release(id: string): void {
+    if (id === this.heldCode) this.stopRepeat();
+  }
+
+  /** Type text that came from somewhere else (the phone's own keyboard). */
+  typeText(text: string): void {
+    this.onActivity();
+    for (const c of text) {
+      if (c === "\n") this.push(SPECIAL.Enter);
+      else if (inCp852(c) && c >= " ") this.push({ ascii: toByte(c), scan: 0 });
+    }
   }
 
   private stopRepeat(): void {
