@@ -22,9 +22,9 @@ The original files are in [`orig/`](orig/). The `.RAR` archives next to the fold
 
 Recorded in DOSBox a few years ago.
 
-| Repi (demo) | Repi |
+| Repi, first version (1994) | Repi, rewrite with custom font (1994–95) |
 |---|---|
-| ![Repi demo](docs/screenshots/repi1.gif) | ![Repi](docs/screenshots/repi2.gif) |
+| ![Repi first version](docs/screenshots/repi1.gif) | ![Repi rewrite](docs/screenshots/repi2.gif) |
 | **Tetris** | **Kimittud** |
 | ![Tetris](docs/screenshots/tetris.gif) | ![Kimittud](docs/screenshots/kimittud.gif) |
 
