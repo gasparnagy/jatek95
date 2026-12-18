@@ -108,7 +108,7 @@ public sealed class Keyboard(IHost host)
             case "NumLock": SetFlags(Flags ^ NumLock); return false;
             case "CapsLock": SetFlags(Flags ^ CapsLock); return false;
         }
-        if (ctrl && alt) return false; // AltGr combinations are not passed on, as in the TypeScript port
+        if (ctrl && alt) return false; // AltGr combinations are not passed on
         var k = FromKeyName(key, ctrl && !alt);
         if (k is null) return false;
         if (!repeat) Press(k.Value, code); // we do our own typematic repeat at the BIOS rate

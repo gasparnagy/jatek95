@@ -22,9 +22,7 @@ Line counts include the game's own units and helper programs, but not the missin
 
 ## Playing in the browser
 
-The games are being rewritten in TypeScript in [`web/`](web/), on top of a small emulated DOS PC (VGA text mode, Turbo Pascal `Crt` unit, BIOS keyboard, PC speaker), so that they look and behave like the originals. Bomba is done; see [web/README.md](web/README.md).
-
-As a trial, Bomba is also ported to C# in [`dotnet/`](dotnet/) and runs in the browser on .NET WebAssembly, with Reqnroll scenarios that drive the game: <https://gasparnagy.github.io/jatek95/dotnet/>. See [dotnet/README.md](dotnet/README.md).
+The games are being ported to C# in [`dotnet/`](dotnet/), on top of a small emulated DOS PC (VGA text mode, Turbo Pascal `Crt` unit, BIOS keyboard, PC speaker), so that they look and behave like the originals. They run in the browser on .NET WebAssembly, and Reqnroll scenarios drive the games in tests. Bomba is done: <https://gasparnagy.github.io/jatek95/>. See [dotnet/README.md](dotnet/README.md).
 
 ## Screenshots
 
