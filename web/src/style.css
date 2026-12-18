@@ -1,0 +1,48 @@
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #121212;
+  color: #9a9a9a;
+  font: 13px/1.4 system-ui, sans-serif;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+#screen {
+  /* 720x400 shown at 4:3, like on a VGA monitor */
+  width: min(96vw, calc((100vh - 70px) * 4 / 3));
+  aspect-ratio: 4 / 3;
+  image-rendering: pixelated;
+  background: #000;
+  box-shadow: 0 0 0 10px #000, 0 0 40px rgba(0, 0, 0, 0.8);
+  border-radius: 6px;
+}
+footer {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+.led {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+}
+.led::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2a3a2a;
+}
+.led.on::before {
+  background: #4cff4c;
+  box-shadow: 0 0 6px #4cff4c;
+}
+#led-scroll {
+  cursor: pointer;
+}

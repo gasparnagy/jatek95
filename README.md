@@ -18,6 +18,10 @@ The original files are in [`orig/`](orig/). The `.RAR` archives next to the fold
 
 `orig/JATEK/AMOBA.PAS` (Go-Moku) is Borland's sample program from 1985, not my own game.
 
+## Playing in the browser
+
+The games are being rewritten in TypeScript in [`web/`](web/), on top of a small emulated DOS PC (VGA text mode, Turbo Pascal `Crt` unit, BIOS keyboard, PC speaker), so that they look and behave like the originals. Bomba is done; see [web/README.md](web/README.md).
+
 ## Documentation
 
 - [Technical analysis](docs/technical-analysis.md): every game and version, the tools, and how they were built.
