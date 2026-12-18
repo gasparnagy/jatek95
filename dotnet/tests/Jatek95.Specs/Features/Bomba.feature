@@ -54,3 +54,40 @@ Scenario: The high-score list in CSUCSNEZ
     When I run "CSUCSNEZ"
     Then the screen shows "Gaspar  1992"
     And the screen shows "Bence   300"
+
+Rule: The programs also speak English
+    The original Hungarian texts stay; English is a translation for players
+    who do not speak Hungarian.
+
+Scenario: The game starts in English
+    Given the programs speak English
+    When I run "BOMBA"
+    Then the screen shows "Press ENTER when you are ready !"
+    When I press Enter
+    And 1 second passes
+    Then the screen shows "level"
+    And the screen shows "score"
+    And the score is 0
+    And I have 3 planes
+
+Scenario: Flying into a house in English
+    Given the programs speak English
+    And the game has started
+    When I wait until the game needs a key
+    Then the screen shows "You crashed !"
+    And the screen shows "You can still try with two planes !"
+
+Scenario: Game over and the high-score list in English
+    Given the programs speak English
+    And there is no high-score file
+    And the game has started
+    When I lose all my planes
+    Then the screen shows "G A M E   O V E R !"
+    When I press Enter
+    Then the screen shows "High scores"
+
+Scenario: The help text in English
+    Given the programs speak English
+    When I run "BOMBA /?"
+    Then the program ends
+    And the screen shows "Good luck! Gáspár Nagy"

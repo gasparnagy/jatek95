@@ -14,7 +14,7 @@ public sealed class Csucsnez(Machine m) : PascalProgram(m)
 
     void Hiba()
     {
-        WriteLn("      A \"CSUCSTAR.TOK\" file nem található !");
+        WriteLn(L("      A \"CSUCSTAR.TOK\" file nem található !", "      The file \"CSUCSTAR.TOK\" was not found !"));
         CursorOn();
         WriteLn(); Halt();
     }
@@ -22,7 +22,7 @@ public sealed class Csucsnez(Machine m) : PascalProgram(m)
     void Info()
     {
         WriteLn();
-        WriteLn("                A BOMBA játék csúcstartóinak megnézése. ");
+        WriteLn(L("                A BOMBA játék csúcstartóinak megnézése. ", "                Shows the high scores of the BOMBA game. "));
         WriteLn();
     }
 
@@ -30,7 +30,7 @@ public sealed class Csucsnez(Machine m) : PascalProgram(m)
     {
         TextBackground(0); TextColor(2);
         TextBackground(0); TextColor(2);
-        GotoXY(26, 6); Write("╔═══ Csúcstartók ═══╗");
+        GotoXY(26, 6); Write(L("╔═══ Csúcstartók ═══╗", "╔═══ High scores ═══╗"));
         for (int a = 1; a <= 12; a++)
         {
             GotoXY(26, 6 + a);

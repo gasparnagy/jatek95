@@ -12,6 +12,9 @@ public sealed class BombaSteps(VirtualPc pc)
 {
     TextScreen Screen => pc.Machine.Screen;
 
+    [Given("the programs speak English")]
+    public void GivenTheProgramsSpeakEnglish() => pc.Machine.Language = Language.English;
+
     [When("I run {string}")]
     public void WhenIRun(string commandLine) => pc.Start(commandLine);
 
@@ -48,7 +51,7 @@ public sealed class BombaSteps(VirtualPc pc)
         for (int round = 0; round < 10; round++)
         {
             pc.RunUntilWaitingForKey();
-            if (Screen.Text().Contains("V É G E !")) return;
+            if (Screen.Text().Contains("V É G E !") || Screen.Text().Contains("G A M E   O V E R !")) return;
             pc.Press("Enter");
         }
         Assert.Fail("the game did not end:\n" + Screen.Text());

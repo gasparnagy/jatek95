@@ -14,7 +14,8 @@ cd out/wwwroot && python3 -m http.server            # http://localhost:8000
 ```
 
 Needs the .NET 10 SDK; no workloads. Add `?run=csucsnez` (or `?run=bomba%2030`)
-to the URL to start another program; type `HELP` at the `C:\JATEK>` prompt.
+to the URL to start another program, and `?lang=en` or `?lang=hu` to pick the
+language; type `HELP` at the `C:\JATEK>` prompt.
 
 ## Projects
 
@@ -24,6 +25,27 @@ to the URL to start another program; type `HELP` at the `C:\JATEK>` prompt.
 | `src/Jatek95.Games` | The games, ported line by line from the Pascal source: `Bomba`, `Csucsnez`, the reconstructed `crtkieg` unit, and the small `C:\JATEK>` shell. A program is a class: Pascal globals are fields, procedures are methods with their original names. |
 | `src/Jatek95.Browser` | The WebAssembly app: `BrowserHost` implements `IHost` with `[JSImport]`, `Interop` exports keys, touch buttons and animation frames to JavaScript. `wwwroot/` is the thin JS shim: canvas, Web Audio, key events, on-screen keys, localStorage. |
 | `tests/Jatek95.Specs` | Reqnroll + xUnit scenarios that play the game. `VirtualPc` is an `IHost` with simulated time: the program runs on its own thread and stops when it needs a key or when the time a step allowed is used up, so a scenario like "1 second passes" runs in microseconds and the same every time. |
+
+## Languages: the original Hungarian and English
+
+Every port keeps the original Hungarian texts and adds an English translation, so
+that players who don't speak Hungarian can play too. This applies to all games:
+
+- In the C# code a text is `L("original", "English")`, next to each other, so the
+  port still reads like the Pascal source. `L` pads a shorter translation to the
+  length of the original, so it overwrites the same part of the screen; keep
+  translations about as long as the original, and check the layout.
+- Names stay Hungarian (`BOMBA`, `C:\JATEK`), but wherever a game is named for
+  people (page title, README table) the English name follows in brackets:
+  "Bomba (Bomb)".
+- The page has a `Hungarian (original) | English` switcher above the screen. It
+  reloads the page with `?lang=`, so the game restarts in the other language. The
+  choice is remembered; without one, the browser's language decides (Hungarian
+  for `hu`, English otherwise).
+- Texts of the page itself (footer, on-screen key labels) are translated in
+  `main.js` and `Shell.cs`.
+- Scenarios run in Hungarian by default; `Given the programs speak English`
+  switches the virtual PC to English.
 
 ## How the blocking DOS style works
 

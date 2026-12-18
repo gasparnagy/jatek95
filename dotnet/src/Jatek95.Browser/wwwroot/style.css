@@ -14,12 +14,32 @@ body {
 }
 #screen {
   /* 720x400 shown at 4:3, like on a VGA monitor */
-  width: min(96vw, calc((100vh - 70px) * 4 / 3));
+  width: min(96vw, calc((100vh - 100px) * 4 / 3));
   aspect-ratio: 4 / 3;
   image-rendering: pixelated;
   background: #000;
   box-shadow: 0 0 0 10px #000, 0 0 40px rgba(0, 0, 0, 0.8);
   border-radius: 6px;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 18px;
+  width: min(96vw, calc((100vh - 100px) * 4 / 3));
+}
+header .name {
+  color: #c8c8c8;
+}
+#lang a {
+  color: inherit;
+  text-decoration: none;
+}
+#lang a:hover {
+  text-decoration: underline;
+}
+#lang a.current {
+  color: #ffff55;
 }
 footer {
   display: flex;
@@ -55,7 +75,7 @@ footer {
 @media (pointer: coarse) {
   #touch { display: block; }
   footer { display: none; }
-  #screen { width: min(96vw, calc((100vh - 150px) * 4 / 3)); }
+  #screen, header { width: min(96vw, calc((100vh - 180px) * 4 / 3)); }
 }
 .keys {
   display: flex;
