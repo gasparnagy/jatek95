@@ -1,11 +1,11 @@
-# JATEK95 on .NET (trial)
+# JATEK95 on .NET
 
-Bomba ported from TypeScript to C#, running in the browser on .NET WebAssembly
-(no Blazor UI, just the `Microsoft.NET.Sdk.WebAssembly` browser app). It plays the
-same as the TypeScript version in [`web/`](../web/): same screen, timing, sound,
-phone keys and high-score file (both versions share it on the same site).
+The original games ported to C#, running in the browser on .NET WebAssembly
+(no Blazor UI, just the `Microsoft.NET.Sdk.WebAssembly` browser app). They look,
+sound and behave like the DOS originals: same screen, timing and sound, with
+on-screen keys on phones and tablets.
 
-Play: <https://gasparnagy.github.io/jatek95/dotnet/>
+Play: <https://gasparnagy.github.io/jatek95/>
 
 ```
 dotnet test tests/Jatek95.Specs                     # Reqnroll scenarios
@@ -32,3 +32,16 @@ Pascal programs block in `Delay`, `ReadKey` and `ReadLn`. Here they are
 original. `Delay(ms)` advances a virtual clock exactly and then sleeps until real
 time catches up, which keeps timing and sound in step. In the browser the awaits
 go back to the JavaScript event loop; in the tests they complete at once.
+
+## Ported so far
+
+| Program | Original | Notes |
+|---|---|---|
+| `BOMBA` | `orig/JATEK/BOMBA.PAS` (1992) | Complete, including the high-score file `CSUCSTAR.TOK` |
+| `CSUCSNEZ` | `orig/JATEK/CSUCSNEZ.PAS` | High-score viewer |
+
+## Font
+
+`src/Jatek95.Dos/vga852.f16` is an 8×16 VGA font in code page 852, put together from the
+`default8x16` (IBM VGA glyphs) and `Uni2-VGA16` console fonts of the Debian/Ubuntu
+`console-data` and `console-setup` packages.

@@ -1,9 +1,9 @@
-name: Deploy web version to GitHub Pages
+name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
-    paths: ["web/**", "dotnet/**", ".github/workflows/pages.yml"]
+    paths: ["dotnet/**", ".github/workflows/pages.yml"]
   pull_request:
     paths: ["dotnet/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
@@ -22,33 +22,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: web/package-lock.json
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
 
-      # TypeScript version: the site root
-      - run: npm ci
-        working-directory: web
-      - run: npm run build
-        working-directory: web
-
-      # .NET WebAssembly version (trial): /dotnet/
       - name: Run the Reqnroll scenarios
         run: dotnet test dotnet/tests/Jatek95.Specs
-      - name: Publish the .NET version
+      - name: Publish the site
         run: |
           dotnet publish dotnet/src/Jatek95.Browser -c Release -o dotnet-out
-          cp -r dotnet-out/wwwroot web/dist/dotnet
+          mkdir -p site
+          cp -r dotnet-out/wwwroot/. site/
+          # old /dotnet/ links from the trial period
+          mkdir -p site/dotnet
+          cp dotnet/redirect/index.html site/dotnet/
 
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:
-          path: web/dist
+          path: site
 
   deploy:
     if: github.event_name != 'pull_request'

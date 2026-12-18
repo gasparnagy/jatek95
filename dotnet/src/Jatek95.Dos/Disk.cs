@@ -1,7 +1,7 @@
 namespace Jatek95.Dos;
 
 /// <summary>A tiny "C:\JATEK" drive in the host's storage, so high-score files survive.</summary>
-/// <remarks>The keys are the same as in the TypeScript version, so both share the files.</remarks>
+/// <remarks>The keys are the same as in the earlier TypeScript version, so high scores saved there are kept.</remarks>
 public sealed class Disk(IHost host)
 {
     const string Prefix = "jatek95:C:\\JATEK\\";
