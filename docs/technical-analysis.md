@@ -15,7 +15,7 @@ How the technology changes over time:
 |---|---|---|
 | Early 1994 | CRT text mode, BGI (EGA/VGA 640×350, Hercules 720×348) | PC speaker |
 | Late 1994 | Text mode with redefined VGA font as sprites, Turbo Vision editors | PC speaker |
-| 1995–1996 | VGA 320×200×256 (mode 13h through the SVGA256 BGI driver), PCX images | PC speaker, Sound Blaster digital audio, MOD music |
+| 1995 | VGA 320×200×256 (mode 13h through the SVGA256 BGI driver), PCX images | PC speaker, Sound Blaster digital audio, MOD music |
 | Dec 1995 | Windows 3.1 (OWL) | – |
 
 ## Games
@@ -77,7 +77,9 @@ Tetris with an animated intro, levels, line count, score and a top 10 list, with
 - Units: `crt, graph, mgraph, keyint, dos, demo` (+ `mpc` in tools). `mgraph`, `keyint`, `mpc` are missing.
 - `TETRIS.EXE` included.
 
-### Kimittud (`orig/KIMITTUD`, May 1995 – Oct 1996)
+### Kimittud (`orig/KIMITTUD`, 1995; file dates May 1995 – Oct 1996)
+
+The file dates run into 1996, but those later dates are most likely from later file handling, not real development.
 
 Worm ("kukac") game for 1–2 players, up to 4 worms, with many bonuses: cheese slows, apple grows, heart gives a life, fire, ice, spray, egg shortens, bonus 10000 points. The game code went through `GAME.PAS` … `GAME7.PAS`.
 
