@@ -28,7 +28,7 @@ public abstract class PascalProgram(Machine m)
     protected void Randomize() => M.Randomize();
     protected string ParamStr(int i) => M.ParamStr(i);
     protected int IOResult() => M.IoResult();
-    protected static char Chr(int b) => Cp852.Chr(b);
+    protected static char Chr(int b) => Cwi2.Chr(b);
     protected static string Fmt(object v, int width) => Pascal.Fmt(v, width);
     protected static string Short(string s, int n) => Pascal.Short(s, n);
 

@@ -4,6 +4,6 @@
     <IsTrimmable>true</IsTrimmable>
   </PropertyGroup>
   <ItemGroup>
-    <EmbeddedResource Include="vga852.f16" LogicalName="vga852.f16" />
+    <EmbeddedResource Include="vgacwi2.f16" LogicalName="vgacwi2.f16" />
   </ItemGroup>
 </Project>
