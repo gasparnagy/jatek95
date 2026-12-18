@@ -1,1 +1,5 @@
 # git ignore
+bin/
+obj/
+*.user
+TestResults/

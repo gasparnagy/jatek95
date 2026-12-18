@@ -1,0 +1,118 @@
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #121212;
+  color: #9a9a9a;
+  font: 13px/1.4 system-ui, sans-serif;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+#screen {
+  /* 720x400 shown at 4:3, like on a VGA monitor */
+  width: min(96vw, calc((100vh - 70px) * 4 / 3));
+  aspect-ratio: 4 / 3;
+  image-rendering: pixelated;
+  background: #000;
+  box-shadow: 0 0 0 10px #000, 0 0 40px rgba(0, 0, 0, 0.8);
+  border-radius: 6px;
+}
+footer {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+.led {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+}
+.led::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2a3a2a;
+}
+.led.on::before {
+  background: #4cff4c;
+  box-shadow: 0 0 6px #4cff4c;
+}
+#led-scroll {
+  cursor: pointer;
+}
+
+/* On-screen keys: only on touch screens */
+#touch {
+  display: none;
+  width: min(96vw, 720px);
+}
+@media (pointer: coarse) {
+  #touch { display: block; }
+  footer { display: none; }
+  #screen { width: min(96vw, calc((100vh - 150px) * 4 / 3)); }
+}
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.keys button {
+  flex: 1 1 0;
+  min-width: 64px;
+  min-height: 56px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: #2b2b2b;
+  color: #e6e6e6;
+  font: 600 16px/1 system-ui, sans-serif;
+  box-shadow: 0 3px 0 #000;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.keys button.wide { flex-basis: 100%; min-height: 72px; background: #0000aa; }
+.keys button.down { transform: translateY(2px); box-shadow: 0 1px 0 #000; background: #444; }
+.keys button.wide.down { background: #3333cc; }
+.keys button.lock::after {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2a3a2a;
+  vertical-align: middle;
+}
+.keys button.lock { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.keys button.lock.on::after { background: #4cff4c; box-shadow: 0 0 6px #4cff4c; }
+.type-sink {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  border: 0;
+  padding: 0;
+  font-size: 16px; /* avoids iOS zooming in on focus */
+}
+body { touch-action: manipulation; }
+footer a { color: inherit; }
+#loading {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #aaaaaa;
+  font: 16px/1 monospace;
+  pointer-events: none;
+}

@@ -1,0 +1,49 @@
+using Jatek95.Dos;
+using Jatek95.Games.Units;
+
+namespace Jatek95.Games;
+
+/// <summary>
+/// Base for a ported Turbo Pascal program: the CRT unit and System routines under
+/// their Pascal names, so the port can read like the original source.
+/// </summary>
+public abstract class PascalProgram(Machine m)
+{
+    protected Machine M { get; } = m;
+    protected Crt Crt => M.Crt;
+
+    protected void GotoXY(int x, int y) => Crt.GotoXY(x, y);
+    protected void Write(params object[] v) => Crt.Write(v);
+    protected void WriteLn(params object[] v) => Crt.WriteLn(v);
+    protected void TextColor(int c) => Crt.TextColor(c);
+    protected void TextBackground(int c) => Crt.TextBackground(c);
+    protected void ClrScr() => Crt.ClrScr();
+    protected void ClrEol() => Crt.ClrEol();
+    protected Task Delay(int ms) => Crt.Delay(ms);
+    protected Task<char> ReadKey() => Crt.ReadKey();
+    protected Task<bool> KeyPressed() => Crt.KeyPressed();
+    protected Task<string> ReadLn() => Crt.ReadLn();
+    protected void NoSound() => Crt.NoSound();
+    protected int Random(int range) => M.Rnd(range);
+    protected void Randomize() => M.Randomize();
+    protected string ParamStr(int i) => M.ParamStr(i);
+    protected int IOResult() => M.IoResult();
+    protected static char Chr(int b) => Cp852.Chr(b);
+    protected static string Fmt(object v, int width) => Pascal.Fmt(v, width);
+    protected static string Short(string s, int n) => Pascal.Short(s, n);
+
+    /// <summary>Mem[0:$417], the BIOS keyboard flags.</summary>
+    protected int KbFlags
+    {
+        get => M.KbFlags;
+        set => M.KbFlags = value;
+    }
+
+    // crtkieg
+    protected void Hang(int hz) => CrtKieg.Hang(M, hz);
+    protected void CursorOff() => CrtKieg.CursorOff(M);
+    protected void CursorOn() => CrtKieg.CursorOn(M);
+
+    [System.Diagnostics.CodeAnalysis.DoesNotReturn]
+    protected void Halt() => M.Halt();
+}

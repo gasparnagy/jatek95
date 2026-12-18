@@ -1,0 +1,160 @@
+namespace Jatek95.Dos;
+
+/// <summary>A key in the BIOS buffer: ASCII code (0 for extended keys) and scan code.</summary>
+public readonly record struct Key(byte Ascii, byte Scan);
+
+/// <summary>
+/// The BIOS keyboard: a 15-key type-ahead buffer of (ASCII, scan code) pairs,
+/// typematic repeat at the BIOS default rate, and the shift/lock flags byte
+/// at 0040:0017 (= 0000:0417).
+/// </summary>
+public sealed class Keyboard(IHost host)
+{
+    public const int RShift = 0x01, LShift = 0x02, Ctrl = 0x04, Alt = 0x08,
+        ScrollLock = 0x10, NumLock = 0x20, CapsLock = 0x40, Insert = 0x80;
+
+    // Scan codes of keys that have no ASCII value (they read as #0 + scan code).
+    static readonly Dictionary<string, byte> Extended = new()
+    {
+        ["F1"] = 0x3b, ["F2"] = 0x3c, ["F3"] = 0x3d, ["F4"] = 0x3e, ["F5"] = 0x3f, ["F6"] = 0x40,
+        ["F7"] = 0x41, ["F8"] = 0x42, ["F9"] = 0x43, ["F10"] = 0x44, ["F11"] = 0x85, ["F12"] = 0x86,
+        ["Home"] = 0x47, ["ArrowUp"] = 0x48, ["PageUp"] = 0x49, ["ArrowLeft"] = 0x4b, ["ArrowRight"] = 0x4d,
+        ["End"] = 0x4f, ["ArrowDown"] = 0x50, ["PageDown"] = 0x51, ["Insert"] = 0x52, ["Delete"] = 0x53,
+    };
+
+    public static readonly Key Enter = new(13, 0x1c);
+    public static readonly Key Escape = new(27, 0x01);
+    public static readonly Key Backspace = new(8, 0x0e);
+    public static readonly Key Tab = new(9, 0x0f);
+
+    static readonly Dictionary<string, Key> Special = new()
+    {
+        ["Enter"] = Enter, ["Escape"] = Escape, ["Backspace"] = Backspace, ["Tab"] = Tab,
+    };
+
+    // BIOS typematic defaults: 500 ms delay, 10.9 characters per second.
+    const double RepeatDelay = 500;
+    const double RepeatRate = 1000 / 10.9;
+    const int BufferSize = 15;
+
+    readonly Queue<Key> buffer = new();
+    Key heldKey;
+    string heldId = "";
+    double nextRepeat;
+
+    /// <summary>The flags byte at 0000:0417.</summary>
+    public int Flags { get; private set; }
+
+    /// <summary>Called when a key is pressed (used to unlock audio).</summary>
+    public event Action? Activity;
+
+    public bool HasKey => buffer.Count > 0;
+
+    /// <summary>Take the next key from the buffer, or null.</summary>
+    public Key? Take() => buffer.TryDequeue(out var k) ? k : null;
+
+    public void Clear() => buffer.Clear();
+
+    public void SetFlags(int flags)
+    {
+        Flags = flags & 0xff;
+        host.KeyboardFlagsChanged(Flags);
+    }
+
+    public void ToggleScrollLock() => SetFlags(Flags ^ ScrollLock);
+
+    public void Push(Key key)
+    {
+        if (buffer.Count >= BufferSize) return; // full: the BIOS drops it
+        buffer.Enqueue(key);
+    }
+
+    /// <summary>Put the typematic repeats that are due into the buffer.</summary>
+    public void Pump()
+    {
+        if (heldId == "") return;
+        var now = host.Now;
+        while (now >= nextRepeat)
+        {
+            Push(heldKey);
+            nextRepeat += RepeatRate;
+        }
+    }
+
+    /// <summary>The BIOS key for a KeyboardEvent.key name, or null if DOS would not see one.</summary>
+    public static Key? FromKeyName(string name, bool ctrl = false)
+    {
+        if (Extended.TryGetValue(name, out var scan)) return new Key(0, scan);
+        if (Special.TryGetValue(name, out var special)) return special;
+        if (name.Length == 1)
+        {
+            char c = name[0];
+            if (ctrl && char.IsAsciiLetter(c)) return new Key((byte)(char.ToUpperInvariant(c) - 64), 0);
+            if (ctrl || !Cp852.Contains(c)) return null;
+            return new Key(Cp852.ToByte(c), 0);
+        }
+        return null;
+    }
+
+    /// <summary>A key went down on the real keyboard. Returns true if the browser should not handle it.</summary>
+    public bool KeyDown(string key, string code, bool shift, bool ctrl, bool alt, bool meta, bool repeat)
+    {
+        Activity?.Invoke();
+        UpdateShift(shift, ctrl, alt);
+        if (meta) return false; // leave browser shortcuts alone
+        switch (key)
+        {
+            case "ScrollLock": ToggleScrollLock(); return true;
+            case "NumLock": SetFlags(Flags ^ NumLock); return false;
+            case "CapsLock": SetFlags(Flags ^ CapsLock); return false;
+        }
+        if (ctrl && alt) return false; // AltGr combinations are not passed on, as in the TypeScript port
+        var k = FromKeyName(key, ctrl && !alt);
+        if (k is null) return false;
+        if (!repeat) Press(k.Value, code); // we do our own typematic repeat at the BIOS rate
+        return true;
+    }
+
+    public void KeyUp(string code, bool shift, bool ctrl, bool alt)
+    {
+        UpdateShift(shift, ctrl, alt);
+        Release(code);
+    }
+
+    void UpdateShift(bool shift, bool ctrl, bool alt)
+    {
+        int f = Flags & ~(LShift | RShift | Ctrl | Alt);
+        if (shift) f |= LShift;
+        if (ctrl) f |= Ctrl;
+        if (alt) f |= Alt;
+        if (f != Flags) SetFlags(f);
+    }
+
+    /// <summary>A key goes down and stays down (repeating at the BIOS rate) until Release(id).</summary>
+    public void Press(Key key, string id)
+    {
+        Activity?.Invoke();
+        Push(key);
+        heldKey = key;
+        heldId = id;
+        nextRepeat = host.Now + RepeatDelay;
+    }
+
+    public void Release(string id)
+    {
+        if (id == heldId) StopRepeat();
+    }
+
+    public void StopRepeat() => heldId = "";
+
+    /// <summary>Type text that came from somewhere else (the phone's own keyboard).</summary>
+    public void TypeText(string text)
+    {
+        Activity?.Invoke();
+        foreach (var c in text)
+        {
+            if (c == '\n') Push(Enter);
+            else if (c >= ' ' && Cp852.Contains(c)) Push(new Key(Cp852.ToByte(c), 0));
+        }
+    }
+}
