@@ -1,0 +1,98 @@
+// The thin JavaScript shim around the .NET program: canvas, audio, keys, storage.
+// Everything about the virtual PC and the games is in C# (Jatek95.Dos, Jatek95.Games).
+
+import { dotnet } from "./_framework/dotnet.js";
+import { Speaker } from "./speaker.js";
+import { TouchKeys } from "./touch.js";
+
+const canvas = document.getElementById("screen");
+const ctx = canvas.getContext("2d", { alpha: false });
+const image = ctx.createImageData(720, 400);
+const pixels = new Uint8Array(image.data.buffer);
+const speaker = new Speaker();
+let touch = null;
+let pendingTouch = null;
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const leds = [["led-num", 0x20], ["led-caps", 0x40], ["led-scroll", 0x10]];
+
+function storageGet(key) {
+  try { return localStorage.getItem(key); } catch { return memory.get(key) ?? null; }
+}
+function storageSet(key, value) {
+  try { localStorage.setItem(key, value); } catch { memory.set(key, value); }
+}
+function storageKeys() {
+  try { return Object.keys(localStorage); } catch { return [...memory.keys()]; }
+}
+const memory = new Map(); // when localStorage is unavailable
+
+const run = new URLSearchParams(location.search).get("run") ?? "bomba";
+const runtime = await dotnet.withApplicationArguments(run).create();
+
+runtime.setModuleImports("main.js", {
+  now: () => performance.now(),
+  sleep,
+  // Yield to the browser's event loop (lets it paint and deliver keys).
+  yieldToBrowser: () => new Promise((resolve) => {
+    const ch = new MessageChannel();
+    ch.port1.onmessage = () => resolve();
+    ch.port2.postMessage(null);
+  }),
+  present: (view) => {
+    view.copyTo(pixels);
+    ctx.putImageData(image, 0, 0);
+  },
+  speaker: {
+    on: (hz, vt) => speaker.on(hz, vt),
+    off: (vt) => speaker.off(vt),
+    tone: (hz, ms, vt) => speaker.tone(hz, ms, vt),
+  },
+  setLeds: (flags) => {
+    for (const [id, bit] of leds) document.getElementById(id).classList.toggle("on", (flags & bit) !== 0);
+    touch?.setFlags(flags);
+  },
+  storage: { get: storageGet, set: storageSet, keys: storageKeys },
+  touch: {
+    show: (json) => {
+      if (touch) touch.show(JSON.parse(json));
+      else pendingTouch = json;
+    },
+  },
+});
+
+const exports = await runtime.getAssemblyExports(runtime.getConfig().mainAssemblyName);
+const net = exports.Jatek95.Browser.Interop;
+
+// Keys go to the BIOS keyboard in .NET; it says whether the browser should leave them alone.
+window.addEventListener("keydown", (e) => {
+  speaker.unlock();
+  if (net.KeyDown(e.key, e.code, e.shiftKey, e.ctrlKey, e.altKey, e.metaKey, e.repeat)) e.preventDefault();
+});
+window.addEventListener("keyup", (e) => net.KeyUp(e.code, e.shiftKey, e.ctrlKey, e.altKey));
+window.addEventListener("blur", () => net.Blur());
+canvas.addEventListener("pointerdown", () => speaker.unlock());
+
+// Scroll Lock (= sound on/off in Bomba) can be clicked for keyboards without one.
+document.getElementById("led-scroll").addEventListener("click", () => {
+  speaker.unlock();
+  net.ToggleScrollLock();
+});
+
+touch = new TouchKeys(document.getElementById("touch"), net, () => speaker.unlock());
+if (pendingTouch) touch.show(JSON.parse(pendingTouch));
+
+const frame = (now) => {
+  net.Frame(now);
+  requestAnimationFrame(frame);
+};
+requestAnimationFrame(frame);
+
+document.getElementById("loading").remove();
+canvas.focus();
+
+// Handle for debugging and automated checks from the browser console.
+window.jatek95 = net;
+
+runtime.runMain().catch((e) => console.error(e));

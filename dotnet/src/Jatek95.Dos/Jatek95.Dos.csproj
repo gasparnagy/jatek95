@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>A small virtual 1995 PC: VGA text mode, the Turbo Pascal CRT unit, BIOS keyboard, PC speaker, typed files.</Description>
+    <IsTrimmable>true</IsTrimmable>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="vga852.f16" LogicalName="vga852.f16" />
+  </ItemGroup>
+</Project>

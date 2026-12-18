@@ -1,1 +1,6 @@
 # git ignore
+bin/
+obj/
+*.user
+TestResults/
+*.feature.cs

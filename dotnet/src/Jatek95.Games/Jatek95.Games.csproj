@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>The JATEK95 games, ported line by line from Turbo Pascal onto Jatek95.Dos.</Description>
+    <IsTrimmable>true</IsTrimmable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Jatek95.Dos\Jatek95.Dos.csproj" />
+  </ItemGroup>
+</Project>

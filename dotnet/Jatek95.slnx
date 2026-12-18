@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Jatek95.Browser/Jatek95.Browser.csproj" />
+    <Project Path="src/Jatek95.Dos/Jatek95.Dos.csproj" />
+    <Project Path="src/Jatek95.Games/Jatek95.Games.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Jatek95.Specs/Jatek95.Specs.csproj" />
+  </Folder>
+</Solution>
