@@ -18,6 +18,16 @@ The original files are in [`orig/`](orig/). The `.RAR` archives next to the fold
 
 `orig/JATEK/AMOBA.PAS` (Go-Moku) is Borland's sample program from 1985, not my own game.
 
+## Screenshots
+
+Recorded in DOSBox a few years ago.
+
+| Repi (demo) | Repi |
+|---|---|
+| ![Repi demo](docs/screenshots/repi1.gif) | ![Repi](docs/screenshots/repi2.gif) |
+| **Tetris** | **Kimittud** |
+| ![Tetris](docs/screenshots/tetris.gif) | ![Kimittud](docs/screenshots/kimittud.gif) |
+
 ## Documentation
 
 - [Technical analysis](docs/technical-analysis.md): every game and version, the tools, and how they were built.
