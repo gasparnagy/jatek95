@@ -29,10 +29,11 @@ Top-down maze that you walk through against the clock, with a demo mode, an F1 h
 - Units: `dos, crt, graph, matunit, crtkieg`. `matunit` and `crtkieg` are missing.
 - Source only, no EXE.
 
-### Bomba (`orig/JATEK/BOMBA.PAS`, `CSUCSNEZ.PAS`, Apr 1994)
+### Bomba (`orig/JATEK/BOMBA.PAS`, `CSUCSNEZ.PAS`, 1992; file date Apr 1994)
 
 A plane flies lower and lower over a city; you drop bombs to flatten the houses before you hit them. 3 planes, a new one every 200 points, 40 points per cleared level.
 
+- The scrolling copyright line in the game says "Copyright (c) Nagy Gáspár, 1992", so it is older than its file date and the oldest game here.
 - CRT text mode, houses drawn with block characters.
 - High scores in `CSUCSTAR.TOK`; `CSUCSNEZ.PAS` is a separate high-score viewer.
 - Units: `crt, dos, crtkieg`. `crtkieg` is missing.

@@ -1,6 +1,6 @@
 # JATEK95
 
-My games from 1994–1996, written in Turbo Pascal when I was 15–18, and an attempt to make them playable again.
+My games from 1992–1996, written in Turbo Pascal when I was 13–18, and an attempt to make them playable again.
 
 The original files are in [`orig/`](orig/). The `.RAR` archives next to the folders are the original archives, kept for their file dates; their content is the same as the folders.
 
@@ -9,7 +9,7 @@ The original files are in [`orig/`](orig/). The `.RAR` archives next to the fold
 | Game | Folder | Years | What it is | Technology |
 |---|---|---|---|---|
 | Labirintus | `orig/JATEK` | 1994 | Top-down maze against the clock | Turbo Pascal 7, BGI graphics (Hercules 720×348) |
-| Bomba | `orig/JATEK` | 1994 | Bomb the houses before your plane crashes into them | Turbo Pascal 7, text mode |
+| Bomba | `orig/JATEK` | 1992 (file date 1994) | Bomb the houses before your plane crashes into them | Turbo Pascal, text mode |
 | Térbeli labirintus (3D maze) | `orig/JATEK` | 1994–1995 | First-person wireframe 3D maze | Turbo Pascal 7, BGI VGA 640×350 |
 | Repi | `orig/REPI` | 1994–1995 | Side-scrolling plane shooter, with a 2-player version, a Hercules build and a level editor | Turbo Pascal 7, text mode (later with a redefined VGA font as sprites), BGI menu, Turbo Vision editor, EMS, PC speaker |
 | Tetris | `orig/TETRIS` | 1995 | Tetris | Turbo Pascal 7, VGA 320×200×256 (SVGA256 BGI), PC speaker |
