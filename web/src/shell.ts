@@ -1,23 +1,41 @@
 // A very small COMMAND.COM: a prompt in C:\JATEK that starts the ported programs.
 
 import type { Machine, Program } from "./dos/machine";
+import type { TouchKey, TouchKeys } from "./dos/touchkeys";
 import { bomba } from "./games/bomba/bomba";
 import { csucsnez } from "./games/bomba/csucsnez";
 
 interface Entry {
   run: Program;
   about: string;
+  /** On-screen keys for phones while the program runs. */
+  keys: TouchKey[];
+  scrollLock?: string;
 }
 
 export const PROGRAMS: Record<string, Entry> = {
-  BOMBA: { run: bomba, about: "bombázós játék (1994)   BOMBA [max. házmagasság]  BOMBA /?" },
-  CSUCSNEZ: { run: csucsnez, about: "a BOMBA csúcstartói" },
+  BOMBA: {
+    run: bomba,
+    about: "bombázós játék (1994)   BOMBA [max. házmagasság]  BOMBA /?",
+    keys: [
+      { key: "Escape", label: "Esc" },
+      { key: "p", label: "Szünet" },
+      { key: "Enter", label: "Enter" },
+      { key: " ", label: "Lövés", wide: true },
+    ],
+    scrollLock: "Hang",
+  },
+  CSUCSNEZ: { run: csucsnez, about: "a BOMBA csúcstartói", keys: [{ key: "Enter", label: "Tovább" }] },
 };
 
 const PROMPT = "C:\\JATEK>";
 
-export async function shell(m: Machine, autorun: string[] = []): Promise<void> {
+const PROMPT_KEYS: TouchKey[] = [{ key: "Enter", label: "Enter" }];
+
+export async function shell(m: Machine, autorun: string[] = [], touch?: TouchKeys): Promise<void> {
   const crt = m.crt;
+  const promptKeys = () => touch?.set(PROMPT_KEYS, { typing: true });
+  promptKeys();
   crt.attachToScreen();
   m.screen.cursorHidden = false;
   for (;;) {
@@ -38,9 +56,12 @@ export async function shell(m: Machine, autorun: string[] = []): Promise<void> {
     const cmd = words[0].toUpperCase().replace(/\.(EXE|COM)$/, "");
     const args = words.slice(1);
     if (PROGRAMS[cmd]) {
+      // Typing is offered too: the high-score list asks for a name.
+      touch?.set(PROGRAMS[cmd].keys, { typing: true, scrollLock: PROGRAMS[cmd].scrollLock });
       await m.run(PROGRAMS[cmd].run, `C:\\JATEK\\${cmd}.EXE`, args);
       crt.attachToScreen();
       m.screen.cursorHidden = false;
+      promptKeys();
     } else if (cmd === "CLS") {
       crt.clrScr();
       continue;
