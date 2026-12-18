@@ -7,4 +7,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Jatek95.Specs/Jatek95.Specs.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Jatek95.Site/Jatek95.Site.csproj" />
+  </Folder>
 </Solution>

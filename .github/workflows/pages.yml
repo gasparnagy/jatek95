@@ -3,9 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ["dotnet/**", ".github/workflows/pages.yml"]
+    paths: ["dotnet/**", "README.md", ".github/workflows/pages.yml"]
   pull_request:
-    paths: ["dotnet/**", ".github/workflows/pages.yml"]
+    paths: ["dotnet/**", "README.md", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -31,6 +31,8 @@ jobs:
       - name: Publish the site
         run: |
           dotnet publish dotnet/src/Jatek95.Browser -c Release -o dotnet-out
+          # the stories, from README.md
+          dotnet run --project dotnet/tools/Jatek95.Site -- README.md dotnet-out/wwwroot
           mkdir -p site
           cp -r dotnet-out/wwwroot/. site/
           # old /dotnet/ links from the trial period

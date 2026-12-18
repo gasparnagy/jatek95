@@ -54,17 +54,32 @@ document.documentElement.lang = lang;
 document.querySelectorAll("[data-text]").forEach((e) => { e.textContent = pageTexts[e.dataset.text]; });
 document.querySelectorAll("[data-title]").forEach((e) => { e.title = pageTexts[e.dataset.title]; });
 
-// The switcher restarts the whole thing in the other language.
+// The switcher restarts the whole thing in the other language, straight into the game.
 for (const a of document.querySelectorAll("#lang a")) {
   a.classList.toggle("current", a.dataset.lang === lang);
   if (a.dataset.lang === lang) a.setAttribute("aria-current", "true");
   const url = new URL(location.href);
   url.searchParams.set("lang", a.dataset.lang);
+  url.searchParams.set("play", "");
   a.href = url.search;
   a.addEventListener("click", () => storageSet(LANG_KEY, a.dataset.lang));
 }
 
-const run = params.get("run") ?? "bomba";
+// The page opens on the game's story (English only, whatever the game's language) and the
+// game starts with the Play button; ?play skips the story. .NET loads while the story is read.
+const playing = new Promise((resolve) => {
+  if (params.has("play")) return resolve();
+  document.getElementById("play").addEventListener("click", () => {
+    speaker.unlock(); // the click lets the page make sound
+    resolve();
+  }, { once: true });
+});
+playing.then(() => {
+  document.body.classList.replace("reading", "playing");
+  window.scrollTo(0, 0);
+});
+
+const run = params.get("run") ?? document.body.dataset.run ?? "bomba";
 const runtime = await dotnet.withApplicationArguments(run, lang).create();
 
 runtime.setModuleImports("main.js", {
@@ -100,6 +115,8 @@ runtime.setModuleImports("main.js", {
 
 const exports = await runtime.getAssemblyExports(runtime.getConfig().mainAssemblyName);
 const net = exports.Jatek95.Browser.Interop;
+document.getElementById("loading").remove();
+await playing;
 
 // Keys go to the BIOS keyboard in .NET; it says whether the browser should leave them alone.
 window.addEventListener("keydown", (e) => {
@@ -125,7 +142,6 @@ const frame = (now) => {
 };
 requestAnimationFrame(frame);
 
-document.getElementById("loading").remove();
 canvas.focus();
 
 // Handle for debugging and automated checks from the browser console.

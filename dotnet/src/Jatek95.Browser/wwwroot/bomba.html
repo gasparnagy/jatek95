@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JATEK95 – Bomba (Bomb)</title>
+    <meta name="claude:search" content="Bomba (Bomb), a 1992 DOS text-mode game by Gaspar Nagy, ported to C# and running in the browser on .NET WebAssembly, in the original Hungarian or in English. A plane flies lower and lower over a city and you drop bombs with Space to flatten the houses. Emulated VGA text screen, PC-speaker sound, high-score list." />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <!-- data-run: the program the virtual PC starts, unless the URL says ?run= -->
+  <body class="reading" data-run="bomba">
+    <!-- The story comes first; the game starts with the Play button (or at once with ?play). -->
+    <main id="story">
+      <nav class="back"><a href="./">← JATEK95</a></nav>
+      <h1>Bomba <span>(Bomb)</span></h1>
+      <p class="meta">1992 · Turbo Pascal, text mode</p>
+      <article>
+        <!-- story:bomba -->
+      </article>
+      <button id="play" type="button">Play</button>
+    </main>
+    <header>
+      <span class="name"><a href="./">JATEK95</a> · Bomba (Bomb)</span>
+      <nav id="lang" aria-label="Language">
+        <a href="?lang=hu" data-lang="hu">Hungarian (original)</a>
+        <span aria-hidden="true">|</span>
+        <a href="?lang=en" data-lang="en">English</a>
+      </nav>
+    </header>
+    <canvas id="screen" tabindex="0" width="720" height="400"></canvas>
+    <div id="loading" data-text="loading">.NET indul…</div>
+    <div id="touch"></div>
+    <footer>
+      <span class="led" id="led-num">Num Lock</span>
+      <span class="led" id="led-caps">Caps Lock</span>
+      <span class="led" id="led-scroll" data-title="scrollTitle" title="Kattints: hang be/ki (Scroll Lock)">Scroll Lock</span>
+      <span data-text="help">Kattints a képernyőre, ha nem reagál · Hang: Scroll Lock (vagy kattints rá) · Parancsok: HELP</span>
+    </footer>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

@@ -10,11 +10,12 @@ Play: <https://gasparnagy.github.io/jatek95/>
 ```
 dotnet test tests/Jatek95.Specs                     # Reqnroll scenarios
 dotnet publish src/Jatek95.Browser -c Release -o out
+dotnet run --project tools/Jatek95.Site -- ../README.md out/wwwroot   # the stories
 cd out/wwwroot && python3 -m http.server            # http://localhost:8000
 ```
 
 Needs the .NET 10 SDK; no workloads. Add `?run=csucsnez` (or `?run=bomba%2030`)
-to the URL to start another program, and `?lang=en` or `?lang=hu` to pick the
+to the game page's URL to start another program, and `?lang=en` or `?lang=hu` to pick the
 language; type `HELP` at the `C:\JATEK>` prompt.
 
 ## Projects
@@ -46,6 +47,37 @@ that players who don't speak Hungarian can play too. This applies to all games:
   `main.js` and `Shell.cs`.
 - Scenarios run in Hungarian by default; `Given the programs speak English`
   switches the virtual PC to English.
+
+## Stories on the website
+
+The site opens on the story of the project (`index.html`), and each game's page
+(`bomba.html`) opens on the game's story, with a Play button that starts the game.
+.NET loads while the story is read. `?play` skips the story; the language switcher
+uses it, so changing the language goes straight back to the game. The stories are in
+English only and do not change with the game's language.
+
+The stories are written in the repository's [README](../README.md), so that GitHub
+shows them too. Each one sits between two invisible tags:
+
+```
+<!-- story:bomba -->
+Markdown text…
+<!-- /story -->
+```
+
+A page asks for a story with the opening tag alone, `<!-- story:bomba -->`, where the
+story should go. `tools/Jatek95.Site` turns the stories into HTML (with Markdig) and
+puts them in place of those tags in the published pages; the build fails if a page
+asks for a story the README does not have. Headings stay outside the tags, so they
+can be edited freely; image links in a story must work from the site as well.
+
+```
+dotnet publish src/Jatek95.Browser -c Release -o out
+dotnet run --project tools/Jatek95.Site -- ../README.md out/wwwroot
+```
+
+A new game gets a story in the README, a copy of `bomba.html` with its own title,
+`data-run` and story tag, and a link on `index.html`.
 
 ## How the blocking DOS style works
 
