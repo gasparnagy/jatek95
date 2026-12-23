@@ -29,23 +29,5 @@ public static class Palyak
     ];
 
     /// <summary>The level with its writings in English.</summary>
-    public static byte[] Angolul(byte[] palya)
-    {
-        var d = (byte[])palya.Clone();
-        int n = d.Length / OszlopMeret;
-        foreach (var f in Feliratok)
-        {
-            if (f.Hu.Length != f.En.Length) throw new InvalidOperationException($"length of \"{f.En}\"");
-            var hu = f.Hu.Select(Cwi2.ToByte).ToArray();
-            for (int sor = 1; sor <= 23; sor++)
-                for (int x = 1; x + hu.Length <= n; x++)
-                {
-                    int k = 0;
-                    while (k < hu.Length && d[(x + k) * OszlopMeret + sor] == hu[k]) k++;
-                    if (k < hu.Length) continue;
-                    for (k = 0; k < hu.Length; k++) d[(x + k) * OszlopMeret + sor] = Cwi2.ToByte(f.En[k]);
-                }
-        }
-        return d;
-    }
+    public static byte[] Angolul(byte[] palya) => PalyaSzoveg.Csere(palya, OszlopMeret, elsoSor: 1, Feliratok);
 }

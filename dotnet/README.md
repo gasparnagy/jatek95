@@ -23,7 +23,7 @@ language; type `HELP` at the `C:\JATEK>` prompt.
 | Project | What it is |
 |---|---|
 | `src/Jatek95.Dos` | The virtual 1995 PC, a plain class library with no browser code: VGA text mode (`TextScreen`, renders into an RGBA buffer), Turbo Pascal `Crt`, 16-colour VGA graphics (`GraphScreen`) with Borland's `Graph` unit and its stroked `.CHR` fonts, BIOS `Keyboard` with typematic repeat, PC `Speaker` (PIT divisor), virtual `Clock`, `TypedFile` with `IOResult`, TP's `Random`, the Hungarian CWI-2 code page. Everything outside the PC goes through `IHost`. |
-| `src/Jatek95.Games` | The games, ported line by line from the Pascal source: `Bomba`, `Csucsnez`, REPIv1 (`Repi1/`), the reconstructed `crtkieg` unit, and the small `C:\JATEK>` shell. A program is a class: Pascal globals are fields, procedures are methods with their original names. |
+| `src/Jatek95.Games` | The games, ported line by line from the Pascal source: `Bomba`, `Csucsnez`, REPIv1 (`Repi1/`), REPIv2 (`Repi2/`), the reconstructed `crtkieg` unit, and the small `C:\JATEK>` shell. A program is a class: Pascal globals are fields, procedures are methods with their original names. |
 | `src/Jatek95.Browser` | The WebAssembly app: `BrowserHost` implements `IHost` with `[JSImport]`, `Interop` exports keys, touch buttons and animation frames to JavaScript. `wwwroot/` is the thin JS shim: canvas, Web Audio, key events, on-screen keys, localStorage. |
 | `tests/Jatek95.Specs` | Reqnroll + xUnit project for scenarios that play the games. It has no feature files or step definitions at the moment, only the `VirtualPc` they can build on. `VirtualPc` is an `IHost` with simulated time: the program runs on its own thread and stops when it needs a key or when the time a step allowed is used up, so a scenario like "1 second passes" runs in microseconds and the same every time. |
 
@@ -40,7 +40,7 @@ that players who don't speak Hungarian can play too. This applies to all games:
   people (page title, README table) the English name follows in brackets:
   "Bomba (Bomb)".
 - Graphics text is `T("original", "English")`, without the padding, because it is placed
-  by its real width. The few writings inside Repi's levels are translated in `Palyak.cs`.
+  by its real width. The few writings inside Repi's levels are translated in `Repi1/Palyak.cs` and `Repi2/Szovegek.cs`.
 - The page has a `Hungarian (original) | English` switcher above the screen. It
   reloads the page with `?lang=`, so the game restarts in the other language. The
   choice is remembered; without one, the browser's language decides (Hungarian
@@ -99,6 +99,7 @@ go back to the JavaScript event loop; in the tests they complete at once.
 | `BOMBA` | `orig/JATEK/BOMBA.PAS` (1992) | Complete, including the high-score file `CSUCSTAR.TOK` |
 | `CSUCSNEZ` | `orig/JATEK/CSUCSNEZ.PAS` | High-score viewer |
 | `REPIBAT` | `orig/REPI/REGI` (1994) | REPIv1, complete: intro, menu, game with the 4 levels, recorded demo, high scores (`CSUCS.REP`) |
+| `REPIV2` | `orig/REPI` (1994–1995) | REPIv2, complete: one level (`TESZT.KEP`), no menu and no high scores, like the original |
 
 ### Notes on REPIv1
 
@@ -115,6 +116,27 @@ go back to the JavaScript event loop; in the tests they complete at once.
 - Kept as they were on a VGA card, because the programs were made with a Hercules in mind: the "Do you want to quit"
   box stays on the screen after a "No", the title of the high-score list is painted over, and
   the copyright line of the intro is cut off.
+
+### Notes on REPIv2
+
+- The program was `REPI` too; here it is `REPIV2`, to tell it from the first one. The level (`TESZT.KEP`) and
+  the character set (`REPI.CHR`) are the original files. `PALYA1..4.KEP` next to them are older boards, which
+  this version cannot use.
+- It was compared with `REPI.EXE` running in an emulator, with the same key presses for both: the characters and
+  colours on the screen are the same in every step, with the two exceptions below. The screens were
+  compared for about 9,000 steps from different parts of the level, up to the end.
+- `REPI.EXE` (December 1994) is older than `REPI.PAS` (April 1995), and the port follows the source: shots
+  collect the presents (life, energy, points) that they fly over. In the EXE they only spoil them.
+  For the comparison this part was switched back to how it is in the EXE.
+- One thing follows the EXE: at the end of the level the game quits. In the last source that line is a comment,
+  and the level goes on with bytes from random places of the PC's memory, without an end.
+- `Mozgo.init` does not set `visible`, so in the original a shot fired straight into a wall sometimes made a hole
+  in it that could not be seen, depending on what was in the memory before. Here it never does.
+- Speed: a step waits for 7 ticks of a 100 Hz timer, so it is 70 ms on any PC that was fast enough to draw in one tick.
+  The picture moves one column in every second step.
+- With Scroll Lock on, the game shows numbers in place of the picture: what its background table holds
+  (1 wall, 4 brick, …). Gaspar's debugging aid from 1994, still there.
+- The beep after a lost life holds up the game for half a second, as the BIOS of an AT did.
 
 ## Font
 
