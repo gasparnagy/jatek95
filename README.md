@@ -73,9 +73,10 @@ Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deseru
 ### Repi (Plane)
 
 <!-- story:repi -->
-Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.
-
-Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet.
+After the experience I gathered with game Bomba, I started to work on a real, complex game. I kept the main character, the plane (`\>`), but put a pilot into it (`\☻>`) who is the central figure of this arcade game. The programming concept was the same, but put on steroids: a moving board, continuesly shooting and 4-way flying plane, cannons, crushers, collectable items, extra lives, hidden passages and many more. And all done with classic, procedural programming, keeping all these in variables and arrays.
+But there were some improvements as well: the shooting keys had to work simultainiosly with the moving keys, but the key read infrastructure did not allow that. As a solution, I picked the SHIFT key for shooting, because that could be queried independently. Also the game - that is still a console game - got a graphical menu, with intro animation. The graphics library was too slow for gaming...
+For the game, I also implemented a board editor, a single-machine multi player mode, and even a LAN multi player mode that used the shared folder feature of the school's Novell Network. (These are not ported.)
+The result? A game that is even playable after 30+ years. Try the "hard" mode to find the extra gravity zones and the upside-down world. Real fun!
 <!-- /story -->
 
 ### Repi 2 (Plane 2)
