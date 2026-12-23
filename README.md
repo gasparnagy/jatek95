@@ -46,9 +46,11 @@ The website shows each game's story before the game starts.
 ### Bomba (Bomb)
 
 <!-- story:bomba -->
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+Bomba was my first really playable game. At school, our programs always stopped and waited for input and continued when you pressed ENTER. A game can't work like that: things happen at the same time, and you can press a key at any moment. The whole game is one big loop with a 50 ms tick: wait, then move the plane and the bomb, check for hits, and update the score and lives. In every tick I check whether a key was pressed, without waiting, and read it only then. So it feels like you can act any time, but really only once every 50 ms.
 
-Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.
+Sound was the other challenge. Turbo Pascal could only switch the PC speaker on at a frequency and off again. I kept a sheet of note frequencies copied from my physics formula booklet (no Internet!) and spent days tuning the effects. Sound is switched with Scroll Lock, read from memory at `mem[$0:$417]`, so the keyboard LED shows whether it's on. Nobody knew what Scroll Lock was for anyway.
+
+I played it with my brother, so of course there is a high-score table, with a separate viewer program (CSUCSNEZ). The game is hard and, honestly, a bit boring, so I moved on soon. That may explain the bugs still in the code. Can you find them?
 <!-- /story -->
 
 ### Labirintus (Labyrinth)
