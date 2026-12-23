@@ -36,7 +36,7 @@ Line counts include the game's own units and helper programs, but not the missin
 | REPIv1H | `orig/REPI/REGI/HERC` | REPIv1 modified for the monochrome Hercules card |
 | REPIv1DUO | `orig/REPI/REGI/REPIDUO` (`REPI2`) | Two players on one machine, with shared lives, energy and points. Will not be ported. |
 | REPIv1LAN | `orig/REPI/REGI/REPIDUO` (`REPIDUO2`) | Two players on two machines, through files in a shared network folder; I played it on the school's Novell network. Will not be ported. |
-| REPIv2 | `orig/REPI` | The rewrite with objects and its own character set (1994–1995) |
+| REPIv2 | `orig/REPI` | The rewrite with objects and its own character set (1994–1995). Playable in the browser. |
 
 `orig/JATEK/AMOBA.PAS` (Go-Moku) is Borland's sample program from 1985, not my own game.
 
@@ -78,6 +78,14 @@ Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deseru
 Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet.
 <!-- /story -->
 
+### Repi 2 (Plane 2)
+
+<!-- story:repi2 -->
+Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+
+Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.
+<!-- /story -->
+
 ### Tetris
 
 <!-- story:tetris -->
@@ -104,7 +112,7 @@ Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deseru
 
 ## Playing in the browser
 
-The games are being ported to C# in [`dotnet/`](dotnet/), on top of a small emulated DOS PC (VGA text and graphics modes, Turbo Pascal `Crt` and `Graph` units, BIOS keyboard, PC speaker), so that they look and behave like the originals. They run in the browser on .NET WebAssembly. Every game can be played in the original Hungarian or in English. Bomba and the first Repi (REPIv1) are done: <https://gasparnagy.github.io/jatek95/>. The stories on the site come from this README (see [Stories on the website](dotnet/README.md#stories-on-the-website)). See [dotnet/README.md](dotnet/README.md).
+The games are being ported to C# in [`dotnet/`](dotnet/), on top of a small emulated DOS PC (VGA text and graphics modes, Turbo Pascal `Crt` and `Graph` units, BIOS keyboard, PC speaker), so that they look and behave like the originals. They run in the browser on .NET WebAssembly. Every game can be played in the original Hungarian or in English. Bomba, the first Repi (REPIv1) and its rewrite (REPIv2) are done: <https://gasparnagy.github.io/jatek95/>. The stories on the site come from this README (see [Stories on the website](dotnet/README.md#stories-on-the-website)). See [dotnet/README.md](dotnet/README.md).
 
 ## Screenshots
 

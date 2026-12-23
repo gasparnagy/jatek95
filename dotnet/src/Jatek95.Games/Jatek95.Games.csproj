@@ -7,6 +7,9 @@
   <ItemGroup>
     <GameFile Include="PALYA1.KEP;PALYA2.KEP;PALYA3.KEP;PALYA4.KEP;REPI.KEP;DEMOPLAY.DAT;CSUCS.REP;TRIP.CHR;LITT.CHR;SANS.CHR" />
     <EmbeddedResource Include="@(GameFile->'../../../orig/REPI/REGI/%(Identity)')" LogicalName="%(Filename)%(Extension)" />
+    <!-- REPIv2's level and font. -->
+    <EmbeddedResource Include="../../../orig/REPI/TESZT.KEP" LogicalName="TESZT.KEP" />
+    <EmbeddedResource Include="../../../orig/REPI/REPI.CHR" LogicalName="REPI.CHR" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Jatek95.Dos\Jatek95.Dos.csproj" />

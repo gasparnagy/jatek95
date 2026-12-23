@@ -25,7 +25,7 @@ The sources rely on a personal library of units that lived in `c:\work\pas\units
 ## Other missing or incomplete pieces
 
 - **No EXE** for Labirintus, Bomba, the 3D mazes and Torpedó, only source.
-- **Repi:** `REPI.EXE` (Dec 1994) is older than the latest `REPI.PAS` (Apr 1995). `REPI.PAS` opens `teszt.kep` as its level, which looks like a work-in-progress setting.
+- **Repi:** `REPI.EXE` (Dec 1994) is older than the latest `REPI.PAS` (Apr 1995). `REPI.PAS` opens `teszt.kep` as its level, which looks like a work-in-progress setting; it is the only finished board of REPIv2 (`TEST1.KEP` and `LILLA.KEP` are variants of it, `PALYA1..4.KEP` are in older formats).
 - **Repi:** no source for `CHARTERV.EXE` (font designer).
 - **Bomba / CSUCSNEZ:** the high-score file `CSUCSTAR.TOK` is not included (the game creates it).
 - **3D maze `TERLAB10`:** needs `EGAVGA.BGI` at `c:\tp7\bgi` (a copy exists in `REPI/REGI`).

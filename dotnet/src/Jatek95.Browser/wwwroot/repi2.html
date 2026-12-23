@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JATEK95 – Repi (Plane), second version</title>
+    <meta name="claude:search" content="Repi (Plane), a 1994–1995 DOS game by Gaspar Nagy, second version (REPIv2), ported to C# and running in the browser on .NET WebAssembly, in the original Hungarian or in English. A side-scrolling shooter in text mode with a redrawn character set: fly with the arrow keys, fire with Shift. Bats, balloons, guns, a crusher and enemy planes." />
+    <link rel="stylesheet" href="style.css?v=dev" />
+  </head>
+  <!-- data-run: the program the virtual PC starts, unless the URL says ?run= -->
+  <body class="reading" data-run="repiv2">
+    <!-- The story comes first; the game starts with the Play button (or at once with ?play). -->
+    <main id="story">
+      <nav class="back"><a href="./">← JATEK95</a></nav>
+      <h1>Repi 2 <span>(Plane 2)</span></h1>
+      <p class="meta">1994–1995 · the second version (REPIv2) · Turbo Pascal with objects, text mode with its own character set</p>
+      <article>
+        <!-- story:repi2 -->
+      </article>
+      <p class="meta">Fly: arrow keys · Fire: hold Shift · Quit: Esc</p>
+      <button id="play" type="button">Play</button>
+    </main>
+    <script>
+      // Play shows the game even before main.js has loaded; main.js starts it when it is ready.
+      document.getElementById("play").addEventListener("click", () => document.body.classList.replace("reading", "playing"));
+    </script>
+    <header>
+      <span class="name"><a href="./">JATEK95</a> · Repi 2 (Plane 2)</span>
+      <nav id="lang" aria-label="Language">
+        <a href="?lang=hu" data-lang="hu">Hungarian (original)</a>
+        <span aria-hidden="true">|</span>
+        <a href="?lang=en" data-lang="en">English</a>
+      </nav>
+    </header>
+    <canvas id="screen" tabindex="0" width="720" height="400"></canvas>
+    <div id="loading" data-text="loading">.NET indul…</div>
+    <div id="touch"></div>
+    <footer>
+      <span class="led" id="led-num">Num Lock</span>
+      <span class="led" id="led-caps">Caps Lock</span>
+      <span class="led" id="led-scroll">Scroll Lock</span>
+      <span data-text="helpRepi2">Repülés: nyilak · Lövés: Shift (nyomva tartva) · Kilépés: Esc</span>
+    </footer>
+    <script type="module" src="main.js?v=dev"></script>
+  </body>
+</html>

@@ -38,7 +38,9 @@ public sealed class TextScreen
     public int CursorEnd { get; set; } = 14;
     public bool CursorHidden { get; set; }
 
-    readonly byte[] font = Resources.Load("vgacwi2.f16", 256 * CellHeight);
+    static byte[] RomFont() => Resources.Load("vgacwi2.f16", 256 * CellHeight);
+
+    readonly byte[] font = RomFont();
 
     // What each cell looked like when it was last drawn, so a frame only redraws what changed.
     readonly long[] drawn = new long[Cols * Rows];
@@ -65,6 +67,9 @@ public sealed class TextScreen
         data.CopyTo(font.AsSpan(first * CellHeight));
         Invalidate();
     }
+
+    /// <summary>The font of the card again (INT 10h AX=1104h).</summary>
+    public void ResetFont() => LoadFont(RomFont());
 
     /// <summary>Force the next Render to draw every cell.</summary>
     public void Invalidate() => Array.Fill(drawn, -1L);
