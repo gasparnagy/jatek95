@@ -41,17 +41,19 @@ export class TouchKeys {
     this.input = input;
   }
 
-  /** Show the keys a program needs: { keys: [{key, label, wide}], typing, scrollLock }. */
+  /** Show the keys a program needs: { keys: [{key, label, wide, row}], typing, scrollLock }. */
   show(spec) {
     this.row.replaceChildren();
     const wide = [];
+    const lower = []; // keys of the second row (arrows)
     for (const k of spec.keys) {
       const id = "touch:" + k.key;
       const b = this.button(k.label, k.wide, (down) => {
         if (down) this.net.TouchDown(k.key, id);
-        else this.net.TouchUp(id);
+        else this.net.TouchUp(k.key, id);
       });
       if (k.wide) wide.push(b);
+      else if (k.row) lower.push(b);
       else this.row.append(b);
     }
     if (spec.scrollLock) {
@@ -66,6 +68,11 @@ export class TouchKeys {
         if (down) this.input.focus();
       }, this.keyboardTitle));
     }
+    if (lower.length) {
+      const br = document.createElement("div");
+      br.className = "break";
+      this.row.append(br, ...lower);
+    }
     this.row.append(...wide); // the big key goes on its own row at the bottom, under the thumb
     this.setFlags(this.flags);
   }
@@ -78,7 +85,7 @@ export class TouchKeys {
 
   tap(key) {
     this.net.TouchDown(key, "touch:tap");
-    this.net.TouchUp("touch:tap");
+    this.net.TouchUp(key, "touch:tap");
   }
 
   button(label, wide, act, title) {

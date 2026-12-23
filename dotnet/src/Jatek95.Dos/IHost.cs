@@ -44,5 +44,8 @@ public interface IHost
     void ShowTouchKeys(IReadOnlyList<TouchKey> keys, bool typing, string? scrollLock) { }
 }
 
-/// <summary>One on-screen key. <see cref="Key"/> is a KeyboardEvent.key name ("Enter", " ", "ArrowUp", "p"...).</summary>
-public sealed record TouchKey(string Key, string Label, bool Wide = false);
+/// <summary>
+/// One on-screen key. <see cref="Key"/> is a KeyboardEvent.key name ("Enter", " ", "ArrowUp", "p", "Shift"...).
+/// Keys with the same <see cref="Row"/> stand next to each other.
+/// </summary>
+public sealed record TouchKey(string Key, string Label, bool Wide = false, int Row = 0);

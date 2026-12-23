@@ -32,9 +32,15 @@ public sealed class Keyboard(IHost host)
         ["Enter"] = Enter, ["Escape"] = Escape, ["Backspace"] = Backspace, ["Tab"] = Tab,
     };
 
-    // BIOS typematic defaults: 500 ms delay, 10.9 characters per second.
+    // BIOS typematic default: 500 ms delay.
     const double RepeatDelay = 500;
-    const double RepeatRate = 1000 / 10.9;
+
+    /// <summary>BIOS default typematic rate, characters per second.</summary>
+    public const double DefaultRepeatRate = 10.9;
+
+    /// <summary>Typematic rate in characters per second, as set with MODE CON RATE=.</summary>
+    public double RepeatRate { get; set; } = DefaultRepeatRate;
+
     const int BufferSize = 15;
 
     readonly Queue<Key> buffer = new();
@@ -77,7 +83,7 @@ public sealed class Keyboard(IHost host)
         while (now >= nextRepeat)
         {
             Push(heldKey);
-            nextRepeat += RepeatRate;
+            nextRepeat += 1000 / RepeatRate;
         }
     }
 
@@ -146,6 +152,20 @@ public sealed class Keyboard(IHost host)
     }
 
     public void StopRepeat() => heldId = "";
+
+    /// <summary>Nothing is held down any more (the page lost the keyboard, so key releases are not seen).</summary>
+    public void ReleaseAll()
+    {
+        StopRepeat();
+        UpdateShift(false, false, false);
+    }
+
+    /// <summary>The Shift key itself went down or up (an on-screen key).</summary>
+    public void SetShift(bool down)
+    {
+        Activity?.Invoke();
+        SetFlags(down ? Flags | LShift : Flags & ~LShift);
+    }
 
     /// <summary>Type text that came from somewhere else (the phone's own keyboard).</summary>
     public void TypeText(string text)

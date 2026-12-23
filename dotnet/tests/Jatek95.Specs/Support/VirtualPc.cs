@@ -53,7 +53,11 @@ public sealed class VirtualPc : IHost, IDisposable
     {
         idlePolls = 0;
         var until = Now + Math.Max(0, ms);
-        while (until > horizon) StopHere(waitsForKey: false);
+        while (until > horizon)
+        {
+            Now = Math.Max(Now, horizon); // so that many short steps add up to a long one
+            StopHere(waitsForKey: false);
+        }
         Now = until;
         return Task.CompletedTask;
     }

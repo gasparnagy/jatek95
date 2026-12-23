@@ -6,9 +6,9 @@ namespace Jatek95.Games;
 public sealed record ProgramEntry(Dos.Program Run, Text About, IReadOnlyList<ProgramKey> Keys, Text? ScrollLock = null);
 
 /// <summary>An on-screen key of a program: the key it presses and its label.</summary>
-public sealed record ProgramKey(string Key, Text Label, bool Wide = false)
+public sealed record ProgramKey(string Key, Text Label, bool Wide = false, int Row = 0)
 {
-    public TouchKey In(Language language) => new(Key, Label.In(language), Wide);
+    public TouchKey In(Language language) => new(Key, Label.In(language), Wide, Row);
 }
 
 /// <summary>A very small COMMAND.COM: a prompt in C:\JATEK that starts the ported programs.</summary>
@@ -23,6 +23,15 @@ public static class Shell
              new(" ", new("Lövés", "Fire"), Wide: true)],
             ScrollLock: new("Hang", "Sound")),
         ["CSUCSNEZ"] = new(Bomba.Csucsnez.Run, new("a BOMBA csúcstartói", "the BOMBA high scores"),
+            [new("Enter", new("Tovább", "Next"))]),
+        ["REPIBAT"] = new(Repi1.RepiBat.Run,
+            new("REPI, repülős lövöldözős játék (1994)", "REPI (Plane), a side-scrolling shooter (1994)"),
+            [new("Escape", new("Esc", "Esc")), new("Enter", new("Enter", "Enter")),
+             new("ArrowLeft", new("←", "←"), Row: 1), new("ArrowUp", new("↑", "↑"), Row: 1),
+             new("ArrowDown", new("↓", "↓"), Row: 1), new("ArrowRight", new("→", "→"), Row: 1),
+             new("Shift", new("Lövés", "Fire"), Wide: true)]),
+        ["REPI"] = new(Repi1.Repi.Run, new("a REPI egy része, a REPIBAT indítja", "a part of REPI, started by REPIBAT"), []),
+        ["CSUCS"] = new(Repi1.Csucs.Run, new("a REPI csúcstartói", "the REPI high scores"),
             [new("Enter", new("Tovább", "Next"))]),
     };
 
@@ -46,9 +55,20 @@ public static class Shell
         var words = line.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var cmd = ProgramName(line) ?? throw new ArgumentException($"unknown program: {line}");
         var p = Programs[cmd];
+        m.Disk.GameFiles = GameFile;
         // Typing is offered too: the high-score list asks for a name.
         m.Host.ShowTouchKeys([.. p.Keys.Select(k => k.In(m.Language))], typing: true, p.ScrollLock?.In(m.Language));
         return await m.Run(p.Run, $"C:\\JATEK\\{cmd}.EXE", words.Skip(1));
+    }
+
+    /// <summary>A file that came with a game (a resource of this library).</summary>
+    static byte[]? GameFile(string name)
+    {
+        using var s = typeof(Shell).Assembly.GetManifestResourceStream(name);
+        if (s is null) return null;
+        var data = new byte[s.Length];
+        s.ReadExactly(data);
+        return data;
     }
 
     public static async Task Run(Machine m, IEnumerable<string>? autorun = null)

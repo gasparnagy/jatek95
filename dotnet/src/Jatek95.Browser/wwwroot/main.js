@@ -7,8 +7,8 @@ import { TouchKeys } from "./touch.js?v=dev";
 
 const canvas = document.getElementById("screen");
 const ctx = canvas.getContext("2d", { alpha: false });
-const image = ctx.createImageData(720, 400);
-const pixels = new Uint8Array(image.data.buffer);
+let image = null; // the size follows the video mode
+let pixels = null;
 const speaker = new Speaker();
 let touch = null;
 let pendingTouch = null;
@@ -40,12 +40,14 @@ const pageTexts = {
   hu: {
     loading: ".NET indul…",
     help: "Kattints a képernyőre, ha nem reagál · Hang: Scroll Lock (vagy kattints rá) · Parancsok: HELP",
+    helpRepi: "Repülés: nyilak · Lövés: Shift (nyomva tartva) · Kilépés: Esc · Demó: írd be névnek, hogy Demo",
     scrollTitle: "Kattints: hang be/ki (Scroll Lock)",
     keyboard: "Billentyűzet",
   },
   en: {
     loading: "Starting .NET…",
     help: "Click the screen if it does not respond · Sound: Scroll Lock (or click it) · Commands: HELP",
+    helpRepi: "Fly: arrows · Fire: hold Shift · Quit: Esc · Demo: type Demo as your name",
     scrollTitle: "Click: sound on/off (Scroll Lock)",
     keyboard: "Keyboard",
   },
@@ -67,7 +69,7 @@ for (const a of document.querySelectorAll("#lang a")) {
 
 // The page opens on the game's story (English only, whatever the game's language) and the
 // game starts with the Play button; ?play skips the story. .NET loads while the story is read.
-// (bomba.html shows the game on the click by itself, in case this module comes late.)
+// (The page shows the game on the click by itself, in case this module comes late.)
 const playing = new Promise((resolve) => {
   if (params.has("play") || document.body.classList.contains("playing")) return resolve();
   document.getElementById("play").addEventListener("click", () => {
@@ -92,7 +94,13 @@ runtime.setModuleImports("main.js", {
     ch.port1.onmessage = () => resolve();
     ch.port2.postMessage(null);
   }),
-  present: (view) => {
+  present: (view, width, height) => {
+    if (image?.width !== width || image.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+      image = ctx.createImageData(width, height);
+      pixels = new Uint8Array(image.data.buffer);
+    }
     view.copyTo(pixels);
     ctx.putImageData(image, 0, 0);
   },

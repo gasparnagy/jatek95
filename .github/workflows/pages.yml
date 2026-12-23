@@ -3,9 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ["dotnet/**", "README.md", ".github/workflows/pages.yml"]
+    paths: ["dotnet/**", "orig/REPI/REGI/**", "README.md", ".github/workflows/pages.yml"]
   pull_request:
-    paths: ["dotnet/**", "README.md", ".github/workflows/pages.yml"]
+    paths: ["dotnet/**", "orig/REPI/REGI/**", "README.md", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
