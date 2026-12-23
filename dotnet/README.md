@@ -8,7 +8,7 @@ on-screen keys on phones and tablets.
 Play: <https://gasparnagy.github.io/jatek95/>
 
 ```
-dotnet test tests/Jatek95.Specs                     # Reqnroll scenarios
+dotnet test tests/Jatek95.Specs                     # Reqnroll project (no scenarios yet)
 dotnet publish src/Jatek95.Browser -c Release -o out
 dotnet run --project tools/Jatek95.Site -- ../README.md out/wwwroot   # the stories
 cd out/wwwroot && python3 -m http.server            # http://localhost:8000
@@ -25,7 +25,7 @@ language; type `HELP` at the `C:\JATEK>` prompt.
 | `src/Jatek95.Dos` | The virtual 1995 PC, a plain class library with no browser code: VGA text mode (`TextScreen`, renders into an RGBA buffer), Turbo Pascal `Crt`, BIOS `Keyboard` with typematic repeat, PC `Speaker` (PIT divisor), virtual `Clock`, `TypedFile` with `IOResult`, TP's `Random`, the Hungarian CWI-2 code page. Everything outside the PC goes through `IHost`. |
 | `src/Jatek95.Games` | The games, ported line by line from the Pascal source: `Bomba`, `Csucsnez`, the reconstructed `crtkieg` unit, and the small `C:\JATEK>` shell. A program is a class: Pascal globals are fields, procedures are methods with their original names. |
 | `src/Jatek95.Browser` | The WebAssembly app: `BrowserHost` implements `IHost` with `[JSImport]`, `Interop` exports keys, touch buttons and animation frames to JavaScript. `wwwroot/` is the thin JS shim: canvas, Web Audio, key events, on-screen keys, localStorage. |
-| `tests/Jatek95.Specs` | Reqnroll + xUnit scenarios that play the game. `VirtualPc` is an `IHost` with simulated time: the program runs on its own thread and stops when it needs a key or when the time a step allowed is used up, so a scenario like "1 second passes" runs in microseconds and the same every time. |
+| `tests/Jatek95.Specs` | Reqnroll + xUnit project for scenarios that play the games. It has no feature files or step definitions at the moment, only the `VirtualPc` they can build on. `VirtualPc` is an `IHost` with simulated time: the program runs on its own thread and stops when it needs a key or when the time a step allowed is used up, so a scenario like "1 second passes" runs in microseconds and the same every time. |
 
 ## Languages: the original Hungarian and English
 
@@ -45,8 +45,6 @@ that players who don't speak Hungarian can play too. This applies to all games:
   for `hu`, English otherwise).
 - Texts of the page itself (footer, on-screen key labels) are translated in
   `main.js` and `Shell.cs`.
-- Scenarios run in Hungarian by default; `Given the programs speak English`
-  switches the virtual PC to English.
 
 ## Stories on the website
 
