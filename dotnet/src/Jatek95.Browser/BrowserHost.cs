@@ -45,6 +45,7 @@ sealed class BrowserHost : IHost
                 w.WriteString("key", k.Key);
                 w.WriteString("label", k.Label);
                 w.WriteBoolean("wide", k.Wide);
+                w.WriteNumber("row", k.Row);
                 w.WriteEndObject();
             }
             w.WriteEndArray();

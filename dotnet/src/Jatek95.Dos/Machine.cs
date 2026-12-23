@@ -24,6 +24,10 @@ public sealed class Machine
     public Speaker Speaker { get; }
     public TextScreen Screen { get; } = new();
     public Crt Crt { get; }
+
+    /// <summary>The graphics screen while the card is in a graphics mode, otherwise null.</summary>
+    public GraphScreen? Graphics { get; internal set; }
+
     public Disk Disk { get; }
     public PascalRandom Random { get; } = new();
 
@@ -45,6 +49,7 @@ public sealed class Machine
     /// <summary>Run a program like DOS would: same screen, fresh CRT state, sound off at the end.</summary>
     public async Task<int> Run(Program program, string name, IEnumerable<string> args)
     {
+        var caller = Params;
         Params = [name, .. args];
         Crt.AttachToScreen();
         Crt.CheckBreak = true;
@@ -60,6 +65,7 @@ public sealed class Machine
         finally
         {
             Speaker.NoSound();
+            Params = caller; // back to the program that started this one (Exec)
         }
     }
 

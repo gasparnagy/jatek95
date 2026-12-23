@@ -39,6 +39,10 @@ public abstract class PascalProgram(Machine m)
     /// overwrites the same part of the screen.
     /// </summary>
     protected string L(string hu, string en) => English ? en.PadRight(hu.Length) : hu;
+
+    /// <summary>The same without padding, for graphics text, which is placed by its real width.</summary>
+    protected string T(string hu, string en) => English ? en : hu;
+
     protected static string Fmt(object v, int width) => Pascal.Fmt(v, width);
     protected static string Short(string s, int n) => Pascal.Short(s, n);
 
@@ -53,6 +57,10 @@ public abstract class PascalProgram(Machine m)
     protected void Hang(int hz) => CrtKieg.Hang(M, hz);
     protected void CursorOff() => CrtKieg.CursorOff(M);
     protected void CursorOn() => CrtKieg.CursorOn(M);
+
+    /// <summary>Exec: run another program and come back when it ends.</summary>
+    protected Task Exec(Dos.Program program, string name, params string[] args) =>
+        M.Run(program, $"C:\\JATEK\\{name}", args.Where(a => a != "")); // an empty one is nothing on a command line
 
     [System.Diagnostics.CodeAnalysis.DoesNotReturn]
     protected void Halt() => M.Halt();

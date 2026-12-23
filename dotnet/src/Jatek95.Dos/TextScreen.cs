@@ -23,7 +23,7 @@ public sealed class TextScreen
     ];
 
     // The same as RGBA bytes in memory (little-endian 0xAABBGGRR), ready for a canvas ImageData.
-    static readonly uint[] Palette = PaletteRgb
+    internal static readonly uint[] Palette = PaletteRgb
         .Select(c => 0xff000000u | ((c & 0xff) << 16) | (c & 0xff00) | (c >> 16))
         .ToArray();
 
@@ -38,24 +38,25 @@ public sealed class TextScreen
     public int CursorEnd { get; set; } = 14;
     public bool CursorHidden { get; set; }
 
-    readonly byte[] font = LoadDefaultFont();
+    readonly byte[] font = Resources.Load("vgacwi2.f16", 256 * CellHeight);
 
     // What each cell looked like when it was last drawn, so a frame only redraws what changed.
     readonly long[] drawn = new long[Cols * Rows];
 
     public TextScreen()
     {
-        Array.Fill(Cells, (ushort)0x0720);
-        Invalidate();
+        Clear();
     }
 
-    static byte[] LoadDefaultFont()
+    /// <summary>What setting the video mode does: an empty screen with the cursor at the top left.</summary>
+    public void Clear()
     {
-        using var s = typeof(TextScreen).Assembly.GetManifestResourceStream("vgacwi2.f16")
-            ?? throw new InvalidOperationException("font resource missing");
-        var data = new byte[256 * CellHeight];
-        s.ReadExactly(data);
-        return data;
+        Array.Fill(Cells, (ushort)0x0720);
+        CursorX = CursorY = 0;
+        CursorStart = 13;
+        CursorEnd = 14;
+        CursorHidden = false;
+        Invalidate();
     }
 
     /// <summary>Replace font glyphs (programs that redefine characters through INT 10h AX=1110h).</summary>

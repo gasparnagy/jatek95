@@ -1,6 +1,10 @@
 namespace Jatek95.Dos;
 
-/// <summary>A tiny "C:\JATEK" drive in the host's storage, so high-score files survive.</summary>
+/// <summary>
+/// A tiny "C:\JATEK" drive in the host's storage, so high-score files survive.
+/// Files that came with a game (levels, fonts) are read from the program itself, until
+/// the game writes its own version.
+/// </summary>
 /// <remarks>The keys are the same as in the earlier TypeScript version, so high scores saved there are kept.</remarks>
 public sealed class Disk(IHost host)
 {
@@ -8,12 +12,15 @@ public sealed class Disk(IHost host)
 
     static string Key(string name) => Prefix + name.ToUpperInvariant();
 
+    /// <summary>Finds a file that came with a game, by its upper-case name.</summary>
+    public Func<string, byte[]?>? GameFiles { get; set; }
+
     public bool Exists(string name) => Load(name) is not null;
 
     public byte[]? Load(string name)
     {
         var v = host.StorageGet(Key(name));
-        return v is null ? null : Convert.FromBase64String(v);
+        return v is null ? GameFiles?.Invoke(name.ToUpperInvariant()) : Convert.FromBase64String(v);
     }
 
     public void Save(string name, ReadOnlySpan<byte> data) =>

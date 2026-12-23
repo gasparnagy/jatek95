@@ -99,6 +99,7 @@ footer {
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
+.keys .break { flex-basis: 100%; }
 .keys button.wide { flex-basis: 100%; min-height: 72px; background: #0000aa; }
 .keys button.down { transform: translateY(2px); box-shadow: 0 1px 0 #000; background: #444; }
 .keys button.wide.down { background: #3333cc; }

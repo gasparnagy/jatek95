@@ -25,7 +25,7 @@ public static partial class Interop
     internal static partial Task YieldToBrowser();
 
     [JSImport("present", Module)]
-    internal static partial void Present([JSMarshalAs<JSType.MemoryView>] Span<byte> rgba);
+    internal static partial void Present([JSMarshalAs<JSType.MemoryView>] Span<byte> rgba, int width, int height);
 
     [JSImport("speaker.on", Module)]
     internal static partial void SpeakerOn(double hz, double vt);
@@ -55,14 +55,28 @@ public static partial class Interop
 
     internal static Machine? Machine { get; set; }
 
-    static readonly byte[] Pixels = new byte[TextScreen.Width * TextScreen.Height * 4];
+    static readonly byte[] Pixels = new byte[640 * 480 * 4]; // the biggest screen
+    static GraphScreen? shown;
 
     /// <summary>One animation frame: redraw what changed and hand the pixels to the canvas.</summary>
     [JSExport]
     public static void Frame(double now)
     {
         if (Machine is null) return;
-        if (Machine.Screen.Render((int)(now / (1000.0 / 70)), Pixels)) Present(Pixels);
+        if (Machine.Graphics is GraphScreen g)
+        {
+            shown = g;
+            if (g.Render(Pixels)) Present(Pixels.AsSpan(0, g.Width * g.Height * 4), g.Width, g.Height);
+            return;
+        }
+        if (shown is not null)
+        {
+            // Back from a graphics mode, which used the same buffer.
+            shown = null;
+            Machine.Screen.Invalidate();
+        }
+        if (Machine.Screen.Render((int)(now / (1000.0 / 70)), Pixels))
+            Present(Pixels.AsSpan(0, TextScreen.Width * TextScreen.Height * 4), TextScreen.Width, TextScreen.Height);
     }
 
     [JSExport]
@@ -73,17 +87,22 @@ public static partial class Interop
     public static void KeyUp(string code, bool shift, bool ctrl, bool alt) => Machine?.Keyboard.KeyUp(code, shift, ctrl, alt);
 
     [JSExport]
-    public static void Blur() => Machine?.Keyboard.StopRepeat();
+    public static void Blur() => Machine?.Keyboard.ReleaseAll();
 
     /// <summary>An on-screen key went down (id identifies the button, for the release).</summary>
     [JSExport]
     public static void TouchDown(string key, string id)
     {
-        if (Machine is not null && Keyboard.FromKeyName(key) is Key k) Machine.Keyboard.Press(k, id);
+        if (key == "Shift") Machine?.Keyboard.SetShift(true);
+        else if (Machine is not null && Keyboard.FromKeyName(key) is Key k) Machine.Keyboard.Press(k, id);
     }
 
     [JSExport]
-    public static void TouchUp(string id) => Machine?.Keyboard.Release(id);
+    public static void TouchUp(string key, string id)
+    {
+        if (key == "Shift") Machine?.Keyboard.SetShift(false);
+        else Machine?.Keyboard.Release(id);
+    }
 
     [JSExport]
     public static void TypeText(string text) => Machine?.Keyboard.TypeText(text);

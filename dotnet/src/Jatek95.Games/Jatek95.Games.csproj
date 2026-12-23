@@ -3,6 +3,11 @@
     <Description>The JATEK95 games, ported line by line from Turbo Pascal onto Jatek95.Dos.</Description>
     <IsTrimmable>true</IsTrimmable>
   </PropertyGroup>
+  <!-- REPIv1's own files, straight from the original folder: levels, recorded demo, high scores, fonts. -->
+  <ItemGroup>
+    <GameFile Include="PALYA1.KEP;PALYA2.KEP;PALYA3.KEP;PALYA4.KEP;REPI.KEP;DEMOPLAY.DAT;CSUCS.REP;TRIP.CHR;LITT.CHR;SANS.CHR" />
+    <EmbeddedResource Include="@(GameFile->'../../../orig/REPI/REGI/%(Identity)')" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Jatek95.Dos\Jatek95.Dos.csproj" />
   </ItemGroup>

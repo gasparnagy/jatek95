@@ -55,13 +55,15 @@ Borland's GO-MOKU sample program (© 1985 Borland, Turbo Pascal 2.0 era), unchan
 
 Side-scrolling shoot'em up with a plane ("repülő"): enemy planes, bats, balloons, "döngölő", gun turrets, bonuses for lives, energy and points. This is the largest project and has several generations.
 
+The names REPIv1, REPIv1H, REPIv1DUO and REPIv2 were given in 2026 to tell the versions apart; the original files do not use them.
+
 | Version | Folder | Date | Notes |
 |---|---|---|---|
-| First generation | `REPI/REGI` | Apr–Aug 1994 | The game itself (`REPI.PAS`) runs in 80×25 text mode, writing straight to `B800h`, levels drawn with ASCII characters. `MENU.PAS` is a BGI graphics menu with stroked `.CHR` fonts, `DEMO.PAS` plays back a recorded demo (`DEMOPLAY.DAT`), `CSUCS.PAS` shows high scores, `REPIBAT.PAS` is a launcher, `KULCSSZO`/`KULCSVAL` handle keys. Four levels `PALYA1..4.KEP`. EXEs included. |
-| Hercules build | `REPI/REGI/HERC` | 1994 | Same sources, but video memory at `B000h` and colour 1 for monochrome Hercules cards. The `.IND` files are DOS executables (renamed EXEs). |
-| Repi Duo (2 players) | `REPI/REGI/REPIDUO` | May 1994 | `REPI2.PAS` and `REPIDUO2.PAS`, two players with their own lives, points and energy. EXEs included. |
+| **REPIv1**, the original version | `REPI/REGI` | Apr–Aug 1994 | The game itself (`REPI.PAS`) runs in 80×25 text mode, writing straight to `B800h`, levels drawn with ASCII characters. `MENU.PAS` is a BGI graphics menu with stroked `.CHR` fonts, `DEMO.PAS` plays back a recorded demo (`DEMOPLAY.DAT`), `CSUCS.PAS` shows high scores, `REPIBAT.PAS` is a launcher, `KULCSSZO`/`KULCSVAL` handle keys. Four levels `PALYA1..4.KEP`. EXEs included. |
+| **REPIv1H**, for Hercules cards | `REPI/REGI/HERC` | 1994 | Same sources, but video memory at `B000h` and colour 1 for monochrome Hercules cards. The intro has a credits screen (Nagy Bence helped with the levels), which is commented out in REPIv1. The `.IND` files are DOS executables (renamed EXEs). |
+| **REPIv1DUO**, 2 players | `REPI/REGI/REPIDUO` | May 1994 | `REPI2.PAS` and `REPIDUO2.PAS`, two players with their own lives, points and energy. EXEs included. |
 | Old level editor | `REPI/REGI/RE` | Jul–Aug 1994 | `RE.PAS`, EXE included. |
-| Object-oriented rewrite | `REPI` | Sep 1994 – Apr 1995 | `REPI.PAS` (1700 lines) with objects for every actor (`TRepi`, `TTamado`, `TBomba`, turrets, …) and message passing between them. Still text mode, but loads its own VGA font (`REPI.CHR`, via `INT 10h, AX=1110h`) so the characters become graphic tiles and sprites. Reprograms the PIT to 100 Hz, can keep level data in EMS (`EMS.PAS`), PC speaker music (`ZENE.PAS`). `REPI.EXE` is dated 31 Dec 1994; `REPI.PAS` was changed later (Apr 1995), so the EXE does not match the latest source. |
+| **REPIv2**, object-oriented rewrite | `REPI` | Sep 1994 – Apr 1995 | `REPI.PAS` (1700 lines) with objects for every actor (`TRepi`, `TTamado`, `TBomba`, turrets, …) and message passing between them. Still text mode, but loads its own VGA font (`REPI.CHR`, via `INT 10h, AX=1110h`) so the characters become graphic tiles and sprites. Reprograms the PIT to 100 Hz, can keep level data in EMS (`EMS.PAS`), PC speaker music (`ZENE.PAS`). `REPI.EXE` is dated 31 Dec 1994; `REPI.PAS` was changed later (Apr 1995), so the EXE does not match the latest source. |
 | New level editor | `REPI/RE` | May–Oct 1994 | `RE.PAS`, a **Turbo Vision** application with Hungarian menus to load and save `.KEP` levels and insert enemies, turrets and bricks. `REPI/RE.EXE` included. |
 
 Tools in `REPI`: `CHARTERV.EXE` (character/font designer, no source), `MAGYARIT` (Hungarian characters), `KONVERT`, `ASCII`, `KIIR`, and `RE/KEPNEZ` (level viewer). `TVDDT.EXE` is probably the Turbo Vision dialog design tool (third party).
