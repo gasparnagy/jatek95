@@ -89,7 +89,9 @@ Repi 2 is a technical concept for providing better graphics for my REPI game, bu
 
 I also learned about object-oriented programming around the same time, and realized that this concept fits well to my gamne concept, so I rewrote the whole game with objects. That allowed me to add new features as well: the objects might have own energy level, so by shooting them long enough, they can be disposed. And now there are new enemy objects with their own autonomous movements: bats flying up and down as they flap with teir wings and - you will not believe - enemy planes!
 
-While the concept worked fine, I did not spend the time to develop sophisticated game level boards. So for overall game experience, still REPI is for the win. 
+And finally, I also learned how to use a real 100Hz clock, with that the game speed become more independent of the running hardware.
+
+While the concept worked fine, I did not spend the time to develop sophisticated game level boards (only a test board with plenty of quotes from my favorite band). So for overall game experience, still REPI is for the win. 
 <!-- /story -->
 
 ### Tetris
