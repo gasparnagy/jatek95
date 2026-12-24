@@ -21,7 +21,7 @@ registerProcessor("pcm", class extends AudioWorkletProcessor {
     super();
     this.port.onmessage = ({ data: { samples, hz, speaker } }) => {
       this.hz = hz;
-      const gain = speaker ? 0.25 / 255 : 0.5 / 128;
+      const gain = speaker ? 0.16 / 255 : 0.32 / 128;
       for (const s of samples) this.ring[this.write++ % this.size] = (s - 128) * gain;
       if (this.write - this.read > TOO_MUCH * hz) this.read = this.write - TARGET * hz;
     };
