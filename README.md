@@ -115,13 +115,15 @@ Does anyone still play Tetris? This one is still pretty good.
 ### Kimittud (Who Knows What)
 
 <!-- story:kimittud -->
-Kimittud was my last finished game. My goal was to have a simple, funny and not too complicated game that I can play with my brother.
+Kimittud was my last finished game. I wanted something simple and funny that I could play with my brother.
 
-The game builts on top of the knowledge I gained with Tetris, but there is a big improvement: real sound. The built-in pascal routine only allowed to switch on the speaker to a single frequency. But real sound formats, like WAV, contain a sequence of intensity numbers that should be set on the speaker. The right intensity pattern with the right speak makes the real sound. And this allows polyphonic or digitialized real sounds as well. But the games have no time to send these numbers (over 11K per sec) in time, so you had to use the infrastructure provided by the sound cards of your computer (if it had any).
+It builds on what I had learned with Tetris, but with a big improvement: real sound. The built-in Pascal routine could only play a single tone on the speaker. Real sound, like a WAV file, is a long sequence of numbers that has to be sent out at exactly the right speed. So a timer interrupts the game 11,025 times a second, just to send the next number to the sound card. (If you had one. If not, the PC speaker did its best.)
 
-This also opened up an opportunity to play full MOD songs, where the instument samples were pre-recorded and based on the notes, they have been transformed and played. In this game, a coutry song is played (as long as you stand it) with banjo, a steel guitar and a tambourine. The MOD player was a piece of code that I got from a school-mate and adapted to my needs.
+This also made it possible to play MOD music, where the notes are played with pre-recorded instruments. Here you get a country song with banjo, steel guitar and tambourine, for as long as you can stand it. I got the MOD player from a schoolmate and adapted it to my needs.
 
-We played a lot with this game and included many jokes, Hungarian cultural references, or funny features, like the "Black soup" that gives you uncontrollable speed. The self-deprecating sound setting "Rather silence" bacame a catch phrase in our family. The maze where the worms move is a simple text file. You can recreate the "dojo-mode", we once played with by removing all the inner walls from `TABLA.DAT` and then it is only you and the other worms directly against you!
+We played this game a lot and filled it with jokes and Hungarian cultural references, like the "black soup" that gives you uncontrollable speed. The music setting "Inkább csend" ("Rather silence") became a catchphrase in our family.
+
+The maze is a simple text file. To recreate the "dojo mode" we once played, remove the inner walls from `orig/KIMITTUD/TABLA.DAT` and rebuild the game. Then nothing stands between you and the other worms!
 <!-- /story -->
 
 ### Torpedó (Battleship)
