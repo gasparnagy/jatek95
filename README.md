@@ -85,9 +85,11 @@ The result? A game that is still playable after 30+ years. Try the "hard" level 
 ### Repi 2 (Plane 2)
 
 <!-- story:repi2 -->
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+Repi 2 is a technical concept for providing better graphics for my REPI game, but withoyt compromizing the performance. The graphics library that I was aware of was too slow for such a game, but I found out that you can redifine the console characters to arbitrary bitmaps and with that achive a graphical-looking game with the speed of the console app. I was really proud of this, because I have never seen any other app doing the same trick.
 
-Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.
+I also learned about object-oriented programming around the same time, and realized that this concept fits well to my gamne concept, so I rewrote the whole game with objects. That allowed me to add new features as well: the objects might have own energy level, so by shooting them long enough, they can be disposed. And now there are new enemy objects with their own autonomous movements: bats flying up and down as they flap with teir wings and - you will not believe - enemy planes!
+
+While the concept worked fine, I did not spend the time to develop sophisticated game level boards. So for overall game experience, still REPI is for the win. 
 <!-- /story -->
 
 ### Tetris
