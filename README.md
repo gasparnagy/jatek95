@@ -101,13 +101,13 @@ While the concept worked fine, I never spent the time to design proper levels. T
 ### Tetris
 
 <!-- story:tetris -->
-I'm sure Tetris is one of the most well-known computer games. I never had a Nintendo, but always longing to get one. A few times when I had a chance to play, I played Super Mario or Tetris. Creating this game was to make that wish come true. And I wanted to make it the best.
+Tetris must be one of the best-known computer games. I never had a Nintendo, but I always longed for one. The few times I could play on one, I played Super Mario or Tetris. With this game I made that wish come true. And I wanted to make it the best.
 
-At that time, I got a computer with VGA graphics that opened up new possibilities: 256 colors (with 320x200 resolution)! To manage that, I had to develop my own graphics "sprite" librarty (that handled transparency as well) that I later improved for performance. I even created an own compressed image format optimized for graphics. It sounds amazing, but before Internet, the information flow was by friends sharing code snippets to each other. If someone "got" a BMP or GIF decoding method, we integrated it to our apps. If not, you had to make your own.
+At that time, I got a computer with VGA graphics, which opened up new possibilities: 256 colors (at 320x200)! I developed my own "sprite" library that handled transparency, and later made it faster with embedded assembly. I even created my own compressed image format. It sounds amazing, but before the Internet, knowledge spread by friends sharing code snippets. If someone "got" a GIF decoder, we built it into our programs. If not, you had to make your own.
 
-This was the time when I also learned about keyboard interrupts, the method that could be use to track the pressing state of any key or even multiple keys together.
+I also learned about keyboard interrupts, which let the game track several keys at once.
 
-This game features a special into animation where tetris pieces assemble to form the logo of the game. I have spent weeks on that and created helper progs to generate it. I was so proud of it (maybe even more than of the game itself). My brother, Bence, helped me to make all these games, so this one refers to ourselfs as "G and B Soft".
+I spent weeks on the intro animation, where Tetris pieces fly in to form the logo, and even wrote helper programs for it. I was maybe prouder of it than of the game itself. My brother, Bence, helped me with all these games, so I signed this one "G and B Soft".
 
 Does anyone still play Tetris? This one is still pretty good.
 <!-- /story -->
