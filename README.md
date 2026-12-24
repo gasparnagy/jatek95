@@ -120,7 +120,7 @@ Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deseru
 
 ## Playing in the browser
 
-The games are being ported to C# in [`dotnet/`](dotnet/), on top of a small emulated DOS PC (VGA text and graphics modes, Turbo Pascal `Crt` and `Graph` units, BIOS keyboard, PC speaker), so that they look and behave like the originals. They run in the browser on .NET WebAssembly. Every game can be played in the original Hungarian or in English. Bomba, the first Repi (REPIv1), its rewrite (REPIv2) and the two mazes (`LABIRINT` and `TERLAB10`) are done: <https://gasparnagy.github.io/jatek95/>. The stories on the site come from this README (see [Stories on the website](dotnet/README.md#stories-on-the-website)). See [dotnet/README.md](dotnet/README.md).
+The games are being ported to C# in [`dotnet/`](dotnet/), on top of a small emulated DOS PC (VGA text and graphics modes, Turbo Pascal `Crt` and `Graph` units, BIOS keyboard, PC speaker), so that they look and behave like the originals. They run in the browser on .NET WebAssembly. The games can be played in the original Hungarian or in English (Tetris was in English from the start). Bomba, the first Repi (REPIv1), its rewrite (REPIv2), the two mazes (`LABIRINT` and `TERLAB10`) and Tetris are done: <https://gasparnagy.github.io/jatek95/>. The stories on the site come from this README (see [Stories on the website](dotnet/README.md#stories-on-the-website)). See [dotnet/README.md](dotnet/README.md).
 
 ## Screenshots
 

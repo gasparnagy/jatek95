@@ -22,8 +22,8 @@ language; type `HELP` at the `C:\JATEK>` prompt.
 
 | Project | What it is |
 |---|---|
-| `src/Jatek95.Dos` | The virtual 1995 PC, a plain class library with no browser code: VGA text mode (`TextScreen`, renders into an RGBA buffer), Turbo Pascal `Crt`, 16-colour VGA and monochrome Hercules graphics (`GraphScreen`) with Borland's `Graph` unit and its stroked `.CHR` fonts, BIOS `Keyboard` with typematic repeat, PC `Speaker` (PIT divisor), virtual `Clock`, `TypedFile` with `IOResult`, TP's `Random`, the Hungarian CWI-2 code page. Everything outside the PC goes through `IHost`. |
-| `src/Jatek95.Games` | The games, ported line by line from the Pascal source: `Bomba`, `Csucsnez`, REPIv1 (`Repi1/`), REPIv2 (`Repi2/`), the 2D and the 3D maze (`Labirintus/`), the reconstructed `crtkieg` unit, and the small `C:\JATEK>` shell. A program is a class: Pascal globals are fields, procedures are methods with their original names. |
+| `src/Jatek95.Dos` | The virtual 1995 PC, a plain class library with no browser code: VGA text mode (`TextScreen`, renders into an RGBA buffer), Turbo Pascal `Crt`, 16- and 256-colour VGA and monochrome Hercules graphics (`GraphScreen`) with Borland's `Graph` unit and its stroked `.CHR` fonts, BIOS `Keyboard` with typematic repeat, PC `Speaker` (PIT divisor), virtual `Clock`, `TypedFile` with `IOResult`, TP's `Random`, the Hungarian CWI-2 code page. Everything outside the PC goes through `IHost`. |
+| `src/Jatek95.Games` | The games, ported line by line from the Pascal source: `Bomba`, `Csucsnez`, REPIv1 (`Repi1/`), REPIv2 (`Repi2/`), the 2D and the 3D maze (`Labirintus/`), `Tetris`, the reconstructed units (`crtkieg`, `mgraph`, `keyint`), and the small `C:\JATEK>` shell. A program is a class: Pascal globals are fields, procedures are methods with their original names. |
 | `src/Jatek95.Browser` | The WebAssembly app: `BrowserHost` implements `IHost` with `[JSImport]`, `Interop` exports keys, touch buttons and animation frames to JavaScript. `wwwroot/` is the thin JS shim: canvas, Web Audio, key events, on-screen keys, localStorage. |
 | `tests/Jatek95.Specs` | Reqnroll + xUnit project for scenarios that play the games. It has no feature files or step definitions at the moment, only the `VirtualPc` they can build on. `VirtualPc` is an `IHost` with simulated time: the program runs on its own thread and stops when it needs a key or when the time a step allowed is used up, so a scenario like "1 second passes" runs in microseconds and the same every time. |
 
@@ -47,6 +47,8 @@ that players who don't speak Hungarian can play too. This applies to all games:
   for `hu`, English otherwise).
 - Texts of the page itself (footer, on-screen key labels) are translated in
   `main.js` and `Shell.cs`.
+
+The exception is Tetris: all its texts are in English in the original too, so there is nothing to translate, and its page has no switcher.
 
 ## Stories on the website
 
@@ -102,6 +104,7 @@ go back to the JavaScript event loop; in the tests they complete at once.
 | `REPIV2` | `orig/REPI` (1994–1995) | REPIv2, complete: one level (`TESZT.KEP`), no menu and no high scores, like the original |
 | `LABIRINT` | `orig/JATEK/LABIRINT.PAS` (1994) | Labirintus (Labyrinth), complete, including the demo and the best times (`CSUCS.LAB`) |
 | `TERLAB10` | `orig/JATEK/TERLAB10.PAS` (1994) | Térbeli labirintus (3D maze), complete. `LAB.PAS`, an unfinished rewrite, is not ported |
+| `TETRIS` | `orig/TETRIS` (1995) | Tetris, complete, with the intro and the top 10 (`TETRIS.HI`) |
 
 ### Notes on REPIv1
 
@@ -166,6 +169,24 @@ go back to the JavaScript event loop; in the tests they complete at once.
   instructions that a step needed to draw.
 - On the hard level the bar of the distance stops in a long demo: its step counter is a 16-bit integer that turns negative after 32,767
   steps, and then `m mod 10 = 5` is never true. This is in the original too.
+
+### Notes on Tetris
+
+- The source needs three of Gaspar's own units that are lost: `mgraph`, `mpc` and `keyint`. They are inside
+  `TETRIS.EXE`, and the port (`Units/MGraph.cs`, `Units/KeyInt.cs`) follows their machine code.
+- It was compared with `TETRIS.EXE` running in an emulator, with the same key presses at the same moments for both. In 8 games,
+  from the intro to the end or to Esc, about 10,000 screens and their palettes were the same pixel by pixel, and so were the
+  saved top 10 lists. The games went up to level 10 and 111 lines, with pauses, level changes and names typed in.
+- One bug is not kept. After a piece has landed, the original still listens to the keys until the next step of the timer. A move at
+  that moment uses a picture that is already freed: garbage on the screen, and the game ends with runtime error 204. Another
+  Space there gives the points again. Here a landed piece does not move.
+- `keyint` takes over the keyboard interrupt (INT 9), so the game knows about every key if it is down. `Keyboard.Interrupt` does the same here,
+  with the PC's scan codes.
+- Speed: a step down is 10 ticks of the 18.2 Hz timer on level 1 and 1 tick on level 10. Some parts have no `Delay` in the original and
+  were as fast as the PC could draw: the logo flying in, a full row disappearing and "Game over" coming down. Their speed here is an estimate for a 486.
+- The top 10 starts with the one in `orig/TETRIS`, Gaspar's own scores. The file is encoded (`not` and + 1995), so that nobody can write a better score in it.
+- "Tune" (`dallam`), for clearing the whole board, starts with `VILLAM; EXIT;`, so its melody is never played.
+- The EXE finds its files only in `c:\work\pas\egyeb\jatek\tetris`.
 
 ## Font
 

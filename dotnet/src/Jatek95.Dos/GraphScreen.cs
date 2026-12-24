@@ -3,17 +3,29 @@ using System.Runtime.InteropServices;
 namespace Jatek95.Dos;
 
 /// <summary>
-/// A graphics mode: 16-colour VGA (640x350 with two pages, or 640x480 with one), or a
-/// monochrome Hercules card (720x348 with two pages).
+/// A graphics mode: 16-colour VGA (640x350 with two pages, or 640x480 with one), 256-colour VGA
+/// (320x200), or a monochrome Hercules card (720x348 with two pages).
 /// </summary>
-public sealed class GraphScreen(int width, int height, int pageCount, bool mono = false)
+public sealed class GraphScreen(int width, int height, int pageCount, int colors = 16)
 {
     // Black and white: colour 1 of a Hercules card is a lit pixel.
     static readonly uint[] MonoPalette = [TextScreen.Palette[0], TextScreen.Palette[15]];
 
-    readonly uint[] palette = mono ? MonoPalette : TextScreen.Palette;
+    /// <summary>Size of the video memory window at A000:0, all of which a program can use in the 256-colour mode.</summary>
+    public const int WindowSize = 0x10000;
 
-    readonly byte[][] pages = Enumerable.Range(0, pageCount).Select(_ => new byte[width * height]).ToArray();
+    readonly uint[] palette = colors switch
+    {
+        2 => MonoPalette,
+        256 => new uint[256],
+        _ => TextScreen.Palette,
+    };
+
+    // The colour registers of the VGA card (3 x 6 bits), in the 256-colour mode.
+    readonly byte[] dac = new byte[colors == 256 ? 256 * 3 : 0];
+
+    readonly byte[][] pages = Enumerable.Range(0, pageCount)
+        .Select(_ => new byte[colors == 256 ? WindowSize : width * height]).ToArray();
     byte[]? drawnPage;
     bool dirty = true;
 
@@ -46,13 +58,35 @@ public sealed class GraphScreen(int width, int height, int pageCount, bool mono 
         dirty = true;
     }
 
+    /// <summary>
+    /// The video memory of the 256-colour mode (<c>absolute $A000:0</c>), one byte a pixel.
+    /// Call <see cref="Changed"/> after writing to it.
+    /// </summary>
+    public byte[] Memory => colors == 256 ? pages[0] : throw new NotSupportedException("direct access to this graphics mode");
+
+    /// <summary>The program wrote to <see cref="Memory"/>.</summary>
+    public void Changed() => dirty = true;
+
+    /// <summary>Set a colour register (ports 3C8h and 3C9h): 0 to 63 for each component.</summary>
+    public void SetRgb(int color, int r, int g, int b)
+    {
+        (r, g, b) = (r & 63, g & 63, b & 63);
+        (dac[color * 3], dac[color * 3 + 1], dac[color * 3 + 2]) = ((byte)r, (byte)g, (byte)b);
+        static uint Full(int v) => (uint)(v << 2 | v >> 4);
+        palette[color] = 0xff000000 | Full(b) << 16 | Full(g) << 8 | Full(r);
+        dirty = true;
+    }
+
+    /// <summary>Read a colour register (ports 3C7h and 3C9h).</summary>
+    public (int R, int G, int B) GetRgb(int color) => (dac[color * 3], dac[color * 3 + 1], dac[color * 3 + 2]);
+
     /// <summary>Draw the visible page into an RGBA buffer. Returns false if nothing changed.</summary>
     public bool Render(Span<byte> rgba)
     {
         var page = pages[VisualPage];
         if (!dirty && drawnPage == page) return false;
         var px = MemoryMarshal.Cast<byte, uint>(rgba);
-        for (int i = 0; i < page.Length; i++) px[i] = palette[page[i]];
+        for (int i = 0; i < Width * Height; i++) px[i] = palette[page[i]];
         drawnPage = page;
         dirty = false;
         return true;

@@ -1,7 +1,7 @@
 namespace Jatek95.Dos;
 
 /// <summary>
-/// Borland's GRAPH unit (BGI) on a VGA or a Hercules card: the routines the ported games
+/// Borland's GRAPH unit (BGI) on a VGA (16 or 256 colours) or a Hercules card: the routines the ported games
 /// use, with the 8x8 ROM font and the stroked .CHR fonts.
 /// </summary>
 /// <remarks>
@@ -12,6 +12,7 @@ public sealed class Graph(Machine m)
 {
     // GraphDriver and GraphMode
     public const int Detect = 0, HercMono = 7, VGA = 9;
+    public const int SVGA256 = 12; // the number in Gaspar's mgraph unit; Jordan Hargraphix's driver
     public const int HercMonoHi = 0;
     public const int VGAMed = 1, VGAHi = 2;
     // SetTextStyle
@@ -42,7 +43,7 @@ public sealed class Graph(Machine m)
     int curX, curY;
     int viewX1, viewY1, viewX2, viewY2;
     bool clip;
-    bool hercules;
+    bool hercules, svga256;
     int aspect; // height of a pixel's width, in 1/10000 (GetAspectRatio)
 
     GraphScreen Screen => screen ?? throw new InvalidOperationException("BGI Error: Graphics not initialized (use InitGraph)");
@@ -58,15 +59,28 @@ public sealed class Graph(Machine m)
         if (driver == Detect) mode = VGAHi;
         screen = (driver, mode) switch
         {
-            (HercMono, HercMonoHi) => new GraphScreen(720, 348, 2, mono: true),
+            (HercMono, HercMonoHi) => new GraphScreen(720, 348, 2, colors: 2),
+            (SVGA256, 0) => Vga256(),
             (Detect or VGA, VGAMed) => new GraphScreen(640, 350, 2),
             (Detect or VGA, VGAHi) => new GraphScreen(640, 480, 1),
             _ => throw new NotSupportedException($"graphics driver {driver}, mode {mode}"),
         };
-        hercules = driver == HercMono;
-        aspect = hercules ? 7500 : mode == VGAMed ? 7750 : 10000;
+        (hercules, svga256) = (driver == HercMono, driver == SVGA256);
+        aspect = hercules ? 7500 : svga256 ? 8333 : mode == VGAMed ? 7750 : 10000;
         GraphDefaults();
         m.Graphics = screen;
+    }
+
+    /// <summary>320x200 in 256 colours. The first 16 are the usual ones; the programs here load their own palette.</summary>
+    static GraphScreen Vga256()
+    {
+        var s = new GraphScreen(320, 200, 1, colors: 256);
+        for (int c = 0; c < 256; c++)
+        {
+            uint rgba = c < 16 ? TextScreen.Palette[c] : 0;
+            s.SetRgb(c, (int)(rgba >> 2 & 63), (int)(rgba >> 10 & 63), (int)(rgba >> 18 & 63));
+        }
+        return s;
     }
 
     void GraphDefaults()
@@ -158,9 +172,9 @@ public sealed class Graph(Machine m)
 
     public void Line(int x1, int y1, int x2, int y2)
     {
-        // The VGA driver draws downwards, the Hercules driver to the right.
+        // The VGA driver draws downwards, the Hercules driver to the right, SVGA256 from the second point back to the first.
         int dx = Math.Abs(x2 - x1), dy = Math.Abs(y2 - y1);
-        if (hercules ? x1 > x2 : y1 > y2) (x1, y1, x2, y2) = (x2, y2, x1, y1);
+        if (hercules ? x1 > x2 : svga256 || y1 > y2) (x1, y1, x2, y2) = (x2, y2, x1, y1);
         int sx = Math.Sign(x2 - x1), sy = Math.Sign(y2 - y1);
         int err = (Math.Max(dx, dy) - 1) / 2;
         for (int n = Math.Max(dx, dy); ; n--)

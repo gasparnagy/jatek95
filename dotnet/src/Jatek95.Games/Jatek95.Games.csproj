@@ -10,6 +10,9 @@
     <!-- REPIv2's level and font. -->
     <EmbeddedResource Include="../../../orig/REPI/TESZT.KEP" LogicalName="TESZT.KEP" />
     <EmbeddedResource Include="../../../orig/REPI/REPI.CHR" LogicalName="REPI.CHR" />
+    <!-- Tetris: the pictures, palettes, shapes and Gaspar's own top 10. (Its LITT.OBJ is the same font as LITT.CHR above.) -->
+    <TetrisFile Include="ALAP.MPC;DEMO.DAT;ELEMEK.DAT;MAT.DAT;TETRIS.HI;TETRIS.PAL" />
+    <EmbeddedResource Include="@(TetrisFile->'../../../orig/TETRIS/%(Identity)')" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Jatek95.Dos\Jatek95.Dos.csproj" />

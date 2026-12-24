@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JATEK95 – Tetris</title>
+    <meta name="claude:search" content="Tetris, a 1995 DOS game by Gaspar Nagy, ported to C# and running in the browser on .NET WebAssembly: VGA graphics in 256 colours, ten levels and a top 10." />
+    <link rel="stylesheet" href="style.css?v=dev" />
+  </head>
+  <!-- data-run: the program the virtual PC starts, unless the URL says ?run= -->
+  <body class="reading" data-run="tetris">
+    <!-- The story comes first; the game starts with the Play button (or at once with ?play). -->
+    <main id="story">
+      <nav class="back"><a href="./">← JATEK95</a></nav>
+      <h1>Tetris</h1>
+      <p class="meta">1995 · Turbo Pascal, VGA graphics in 256 colours</p>
+      <article>
+        <!-- story:tetris -->
+      </article>
+      <p class="meta">Move: ← → · Turn: ↑ · Down: ↓ · Drop: Space · Next level: Page Up · Pause: P · Quit: Esc</p>
+      <button id="play" type="button">Play</button>
+    </main>
+    <script>
+      // Play shows the game even before main.js has loaded; main.js starts it when it is ready.
+      document.getElementById("play").addEventListener("click", () => document.body.classList.replace("reading", "playing"));
+    </script>
+    <header>
+      <span class="name"><a href="./">JATEK95</a> · Tetris</span>
+      <!-- No language switcher: the texts of the original game are in English. -->
+    </header>
+    <canvas id="screen" tabindex="0" width="720" height="400"></canvas>
+    <div id="loading" data-text="loading">.NET indul…</div>
+    <div id="touch"></div>
+    <footer>
+      <span class="led" id="led-num">Num Lock</span>
+      <span class="led" id="led-caps">Caps Lock</span>
+      <span class="led" id="led-scroll">Scroll Lock</span>
+      <span data-text="helpTetris">Mozgatás: ← → · Forgatás: ↑ · Le: ↓ · Ledobás: szóköz · Következő szint: Page Up · Szünet: P · Kilépés: Esc</span>
+    </footer>
+    <script type="module" src="main.js?v=dev"></script>
+  </body>
+</html>

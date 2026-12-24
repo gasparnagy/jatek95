@@ -88,6 +88,16 @@ public sealed class Clock
         }
     }
 
+    /// <summary>
+    /// One round of a loop that has nothing to do but watch the keys or the timer
+    /// (<c>repeat until ...</c>): lets a little time pass, instead of spinning the CPU like DOS did.
+    /// </summary>
+    public async Task Poll()
+    {
+        await WaitForInput();
+        Sync();
+    }
+
     public async Task WaitForInput()
     {
         await host.WaitForInput();
