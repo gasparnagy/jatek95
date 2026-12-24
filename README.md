@@ -129,9 +129,13 @@ The maze is a simple text file. To recreate the "dojo mode" we once played, remo
 ### Torpedó (Battleship)
 
 <!-- story:torpedo -->
-This was an unfinished game trying to use the new capabilities provided by Windows 3.1. We have been playing a lot with a Battleship board game with my brother, so I thought I do a remake of that game for computes. I started off with the graphics design, the ship placements and some shooting strategy, but the game was never finished. To be honest I have completely forgotten about it until I found the original source files.
+This was an unfinished game, an attempt to use the new capabilities of Windows 3.1. My brother and I played the Battleship board game a lot, so I thought I would make a version of it for computers.
 
-With the help of AI, I completed it to make it playable. It uses my own original graphics, and algs, but now it is a complete game. Remember the Windows 3.1 times and enjoy!
+I started with the graphics design, the placement of the ships and a shooting strategy for the computer, but I never got further. The program did not even show my graphics: all you could see was two tables of numbers, and with every click the computer shot at its own ships. To be honest, I had completely forgotten about it until I found the original source files.
+
+Now, with the help of AI, I have completed it. It still uses my original graphics and algorithms, but you can finally place your own ships, shoot back, and win or lose.
+
+The computer is a tough opponent, but it doesn't cheat. Press F3 to see the numbers it is thinking with: that was the whole game in 1995. Remember the Windows 3.1 times and enjoy!
 <!-- /story -->
 
 ## Playing in the browser
