@@ -2,16 +2,16 @@
 
 My games from 1992–1995, written in Turbo Pascal starting when I was 14, and an attempt to make them playable again.
 
-The original files are in [`orig/`](orig/). The `.RAR` archives next to the folders are the original archives, kept for their file dates; their content is the same as the folders.
+The original Pascal files are in [`orig/`](orig/). I have rewritten the games in [.NET](dotnet/), so you can play them in a browser. To play them and read their stories, visit https://gasparnagy.github.io/jatek95/.
 
 ## How it all started
 
 <!-- story:intro -->
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+I spent the first year of secondary school at home, as a private student, because of surgery. I had very limited mobility, so the school made a very generous offer: they lent me one of their computers (a rare resource at that time!) to use at home. There was no Internet and the PC was rather limited, so the only thing I could do on it was programming. So I started to code, and in the end that became my profession. Once I had learned the basics, I started to make games to amuse myself and my younger brother, Bence.
 
-Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.
+I have found the source files of those games, and now, more than 30 years later, I have made them playable again with the help of AI. Enjoy!
 
-Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet.
+I would like to thank my school, Lovassy László Gimnázium, for making this possible, and the friends and schoolmates who helped. And thanks to my brother, who gave me useful suggestions and played with me a lot.
 <!-- /story -->
 
 ## The games
