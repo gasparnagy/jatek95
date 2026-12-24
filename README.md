@@ -73,9 +73,13 @@ Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deseru
 ### Repi (Plane)
 
 <!-- story:repi -->
-Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.
+After the experience I gathered with Bomba, I started to work on a real, complex game. I kept the main character, the plane with its pilot (`\☻>`). The programming concept was the same, but on steroids: a moving board, a plane that flies in four directions and shoots continuously, cannons, crushers, collectable items, extra lives, hidden passages and much more. All of it was classic procedural code, with everything kept in variables and arrays.
 
-Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet.
+There were some improvements as well. You had to shoot and steer at the same time, but the normal way of reading keys didn't allow that. So I picked the SHIFT key for shooting, because it could be queried independently. The game still ran in text mode, but it got a graphical menu with an intro animation. The graphics library was too slow for the game itself...
+
+I also made a level editor, a two-player mode on one machine, and even a LAN mode that used a shared folder on the school's Novell network. (These are not ported.)
+
+The result? A game that is still playable after 30+ years. Try the "hard" level to find the extra gravity zones and the upside-down world. Real fun!
 <!-- /story -->
 
 ### Repi 2 (Plane 2)
