@@ -24,6 +24,8 @@ sealed class BrowserHost : IHost
 
     public void SpeakerTone(double hz, double ms, double vt) => Interop.SpeakerTone(hz, ms, vt);
 
+    public void PlaySamples(Span<byte> samples, double hz, bool speaker) => Interop.PlaySamples(samples, hz, speaker);
+
     public void KeyboardFlagsChanged(int flags) => Interop.SetLeds(flags);
 
     public string? StorageGet(string key) => Interop.StorageGet(key);

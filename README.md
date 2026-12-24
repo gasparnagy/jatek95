@@ -23,7 +23,7 @@ Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed 
 | Térbeli labirintus (3D maze) | `orig/JATEK` | 1994–1995 | First-person wireframe 3D maze | Turbo Pascal 7, BGI graphics (Hercules 720×348) | 510 (`TERLAB10`), 311 (`LAB` rewrite) |
 | Repi (Plane) | `orig/REPI` | 1994–1995 | Side-scrolling plane shooter in five versions: [REPIv1, REPIv1H, REPIv1DUO, REPIv1LAN and REPIv2](#the-versions-of-repi), with a level editor | Turbo Pascal 7, text mode (later with a redefined VGA font as sprites), BGI menu, Turbo Vision editor, EMS, PC speaker | 1,974 (REPIv1), 1,972 (REPIv1H), 612 (REPIv1DUO), 663 (REPIv1LAN), 568 (old editor), 2,271 (REPIv2), 2,041 (new editor) |
 | Tetris | `orig/TETRIS` | 1995 | Tetris | Turbo Pascal 7, VGA 320×200×256 (SVGA256 BGI), PC speaker | 904 |
-| Kimittud (Who Knows What) | `orig/KIMITTUD` | 1995 | Worm game for 1–2 players with lots of bonuses | Turbo Pascal 7, VGA 320×200×256, Sound Blaster, MOD music | 2,537 (final version), 9,265 (all files incl. earlier `GAME*.PAS` iterations) |
+| Kimittud (Who Knows What) | `orig/KIMITTUD` | 1995–1996 | Worm game for 1–2 players with lots of bonuses | Turbo Pascal 7, VGA 320×200×256, Sound Blaster, MOD music | 2,537 (final version), 9,265 (all files incl. earlier `GAME*.PAS` iterations) |
 | Torpedó (Battleship) | `orig/JATEK/TORP` | 1995 | Battleship against the computer (unfinished) | Turbo Pascal for Windows, Windows 3.1, ObjectWindows | 400 |
 
 Line counts include the game's own units and helper programs, but not the missing shared units (see [missing files](docs/missing-files.md)).
@@ -124,7 +124,7 @@ Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deseru
 
 ## Playing in the browser
 
-The games are being ported to C# in [`dotnet/`](dotnet/), on top of a small emulated DOS PC (VGA text and graphics modes, Turbo Pascal `Crt` and `Graph` units, BIOS keyboard, PC speaker), so that they look and behave like the originals. They run in the browser on .NET WebAssembly. The games can be played in the original Hungarian or in English (Tetris was in English from the start). Bomba, the first Repi (REPIv1), its rewrite (REPIv2), the two mazes (`LABIRINT` and `TERLAB10`) and Tetris are done: <https://gasparnagy.github.io/jatek95/>. The stories on the site come from this README (see [Stories on the website](dotnet/README.md#stories-on-the-website)). See [dotnet/README.md](dotnet/README.md).
+The games are being ported to C# in [`dotnet/`](dotnet/), on top of a small emulated DOS PC (VGA text and graphics modes, Turbo Pascal `Crt` and `Graph` units, BIOS keyboard, PC speaker, Sound Blaster), so that they look and behave like the originals. They run in the browser on .NET WebAssembly. The games can be played in the original Hungarian or in English (Tetris was in English from the start). Bomba, the first Repi (REPIv1), its rewrite (REPIv2), the two mazes (`LABIRINT` and `TERLAB10`), Tetris and Kimittud are done: <https://gasparnagy.github.io/jatek95/>. The stories on the site come from this README (see [Stories on the website](dotnet/README.md#stories-on-the-website)). See [dotnet/README.md](dotnet/README.md).
 
 ## Screenshots
 

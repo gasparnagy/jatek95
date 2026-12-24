@@ -112,11 +112,19 @@ public sealed class Menu(Machine m) : KimittudProgram(m)
         MTime.SetDefaultTimer(M);
     }
 
-    /// <summary>The underline of "1 player" or "2 players".</summary>
+    /// <summary>The underline of "1 player" or "2 players". It makes room for the tail of the J (or the y).</summary>
     void Alahuz(int jatekos, bool jelolt)
     {
         G.SetColor(jelolt ? 78 : 0);
-        foreach (var (x1, x2) in AngolKepek.Alahuzas(English, jatekos)) G.Line(x1, 83, x2, 83);
+        int[] x = (English, jatekos) switch
+        {
+            (false, 1) => [95, 109, 115, 153],
+            (false, _) => [177, 191, 197, 235],
+            (true, 1) => [95, 127, 135, 147],
+            (true, _) => [177, 209, 217, 234],
+        };
+        G.Line(x[0], 83, x[1], 83);
+        G.Line(x[2], 83, x[3], 83);
     }
 
     void Smiley(MyImage kep)

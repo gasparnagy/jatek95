@@ -11,14 +11,14 @@ public sealed class Beall : KimittudProgram
 
     static readonly Text[] szoveg =
     [
-        new("", ""), new("Hang:", "Sound:"), new("Zene:", "Music:"), new("Hangminőség:", "Music quality:"),
+        new("", ""), new("Hang:", "Sound:"), new("Zene:", "Music:"), new("Hangminőség:", "Quality:"),
         new("Billentyűzet1", "Keyboard 1"), new("Billentyűzet2", "Keyboard 2"), new("", ""), new("VÉGE", "DONE"),
     ];
 
     static readonly Text[] ksz =
     [
         new("", ""), new("Fel:", "Up:"), new("Le:", "Down:"), new("Ballra:", "Left:"), new("Jobbra:", "Right:"),
-        new("Fordulás:", "Turn back:"),
+        new("Fordulás:", "U-turn:"),
     ];
 
     // Colours: a line and the chosen line, a value and the chosen value, and the same when they cannot be used.
@@ -28,7 +28,7 @@ public sealed class Beall : KimittudProgram
 
     static readonly (int Min, int Max)[] mm = [(0, 0), (0, 2), (0, 1), (1, 5)];
 
-    readonly int[] szX;
+    readonly int[] szX; // where the values are
     readonly int[] e = new int[4]; // [1..3]: sound, music, quality
     readonly Kiiro kiiro;
     readonly KeyInt keyint;
@@ -39,8 +39,8 @@ public sealed class Beall : KimittudProgram
     Beall(Machine m) : base(m)
     {
         keyint = new KeyInt(m);
+        szX = English ? [0, 138, 138, 138] : [0, 125, 125, 175];
         kiiro = new Kiiro(Mg, G, [.. MyImage.ReadAll(Mg.Betolt("BETU.DAT"))]);
-        szX = [0, 125, 125, English ? 187 : 175];
     }
 
     string S(int i) => (i switch

@@ -24,7 +24,7 @@ public sealed class Kimittud(Machine m) : PascalProgram(m)
             switch (data.MenuExitCode)
             {
                 case 0:
-                    new Graph(M).CloseGraph(); // MOV AX,0003h / INT 10h
+                    new Graph(M).RestoreCrtMode(); // MOV AX,0003h / INT 10h
                     WriteLn();
                     WriteLn("            Programmed by");
                     WriteLn();

@@ -16,6 +16,7 @@
     <!-- Kimittud: pictures, palette, board, letters, the way of the menu's worms, sound effects and music. -->
     <KimittudFile Include="BEALL.KPC;BETU.DAT;COUNTRY.MOD;DEMO.KPC;INFO.KPC;KIMITTUD.PAL;KIMITTUD.SFX;MENET.DAT;MENU.DAT;PIC.DAT;TABLA.DAT" />
     <EmbeddedResource Include="@(KimittudFile->'../../../orig/KIMITTUD/%(Identity)')" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Kimittud/angol.txt" LogicalName="Kimittud.angol.txt" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Jatek95.Dos\Jatek95.Dos.csproj" />

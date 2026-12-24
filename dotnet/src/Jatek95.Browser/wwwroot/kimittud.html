@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JATEK95 – Kimittud (Who Knows What)</title>
+    <meta name="claude:search" content="Kimittud (Who Knows What), a 1995–1996 DOS worm game by Gaspar Nagy, ported to C# and running in the browser on .NET WebAssembly, in the original Hungarian or in English. One or two players against two computer worms in a maze, with cheese, fire, fog and black soup, digital sound effects and country music." />
+    <link rel="stylesheet" href="style.css?v=dev" />
+  </head>
+  <!-- data-run: the program the virtual PC starts, unless the URL says ?run= -->
+  <body class="reading" data-run="kimittud">
+    <!-- The story comes first; the game starts with the Play button (or at once with ?play). -->
+    <main id="story">
+      <nav class="back"><a href="./">← JATEK95</a></nav>
+      <h1>Kimittud <span>(Who Knows What)</span></h1>
+      <p class="meta">1995–1996 · Turbo Pascal, VGA graphics in 256 colours, Sound Blaster</p>
+      <article>
+        <!-- story:kimittud -->
+      </article>
+      <p class="meta">Menu: arrows and Enter (choose 1 or 2 players, then START) · Move: arrows · Turn back: Space · Second worm: W A D Z and Ctrl · Pause: P · Music on or off: M · Quit: Esc. There is music, so mind the volume.</p>
+      <button id="play" type="button">Play</button>
+    </main>
+    <script>
+      // Play shows the game even before main.js has loaded; main.js starts it when it is ready.
+      document.getElementById("play").addEventListener("click", () => document.body.classList.replace("reading", "playing"));
+    </script>
+    <header>
+      <span class="name"><a href="./">JATEK95</a> · Kimittud (Who Knows What)</span>
+      <nav id="lang" aria-label="Language">
+        <a href="?lang=hu" data-lang="hu">Hungarian (original)</a>
+        <span aria-hidden="true">|</span>
+        <a href="?lang=en" data-lang="en">English</a>
+      </nav>
+    </header>
+    <canvas id="screen" tabindex="0" width="720" height="400"></canvas>
+    <div id="loading" data-text="loading">.NET indul…</div>
+    <div id="touch"></div>
+    <footer>
+      <span class="led" id="led-num">Num Lock</span>
+      <span class="led" id="led-caps">Caps Lock</span>
+      <span class="led" id="led-scroll">Scroll Lock</span>
+      <span data-text="helpKimittud">Menü: nyilak, Enter · Mozgás: nyilak · Megfordulás: szóköz · 2. kukac: W A D Z, Ctrl · Szünet: P · Zene: M · Kilépés: Esc</span>
+    </footer>
+    <script type="module" src="main.js?v=dev"></script>
+  </body>
+</html>

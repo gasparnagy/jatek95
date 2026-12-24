@@ -22,9 +22,9 @@ language; type `HELP` at the `C:\JATEK>` prompt.
 
 | Project | What it is |
 |---|---|
-| `src/Jatek95.Dos` | The virtual 1995 PC, a plain class library with no browser code: VGA text mode (`TextScreen`, renders into an RGBA buffer), Turbo Pascal `Crt`, 16- and 256-colour VGA and monochrome Hercules graphics (`GraphScreen`) with Borland's `Graph` unit and its stroked `.CHR` fonts, BIOS `Keyboard` with typematic repeat, PC `Speaker` (PIT divisor), virtual `Clock`, `TypedFile` with `IOResult`, TP's `Random`, the Hungarian CWI-2 code page. Everything outside the PC goes through `IHost`. |
-| `src/Jatek95.Games` | The games, ported line by line from the Pascal source: `Bomba`, `Csucsnez`, REPIv1 (`Repi1/`), REPIv2 (`Repi2/`), the 2D and the 3D maze (`Labirintus/`), `Tetris`, the reconstructed units (`crtkieg`, `mgraph`, `keyint`), and the small `C:\JATEK>` shell. A program is a class: Pascal globals are fields, procedures are methods with their original names. |
-| `src/Jatek95.Browser` | The WebAssembly app: `BrowserHost` implements `IHost` with `[JSImport]`, `Interop` exports keys, touch buttons and animation frames to JavaScript. `wwwroot/` is the thin JS shim: canvas, Web Audio, key events, on-screen keys, localStorage. |
+| `src/Jatek95.Dos` | The virtual 1995 PC, a plain class library with no browser code: VGA text mode (`TextScreen`, renders into an RGBA buffer), Turbo Pascal `Crt`, 16- and 256-colour VGA and monochrome Hercules graphics (`GraphScreen`) with Borland's `Graph` unit and its stroked `.CHR` fonts, BIOS `Keyboard` with typematic repeat, PC `Speaker` (PIT divisor), digital sound on a Sound Blaster or on the speaker (`Dac`), virtual `Clock` with a timer that can be reprogrammed, `TypedFile` with `IOResult`, TP's `Random`, the Hungarian CWI-2 code page. Everything outside the PC goes through `IHost`. |
+| `src/Jatek95.Games` | The games, ported line by line from the Pascal source: `Bomba`, `Csucsnez`, REPIv1 (`Repi1/`), REPIv2 (`Repi2/`), the 2D and the 3D maze (`Labirintus/`), `Tetris`, `Kimittud`, the reconstructed units (`crtkieg`, `mgraph`, `keyint`, `mtime`, `mmusic`), and the small `C:\JATEK>` shell. A program is a class: Pascal globals are fields, procedures are methods with their original names. |
+| `src/Jatek95.Browser` | The WebAssembly app: `BrowserHost` implements `IHost` with `[JSImport]`, `Interop` exports keys, touch buttons and animation frames to JavaScript. `wwwroot/` is the thin JS shim: canvas, Web Audio (`pcm.js` plays the digital sound), key events, on-screen keys, localStorage. |
 | `tests/Jatek95.Specs` | Reqnroll + xUnit project for scenarios that play the games. It has no feature files or step definitions at the moment, only the `VirtualPc` they can build on. `VirtualPc` is an `IHost` with simulated time: the program runs on its own thread and stops when it needs a key or when the time a step allowed is used up, so a scenario like "1 second passes" runs in microseconds and the same every time. |
 
 ## Languages: the original Hungarian and English
@@ -41,6 +41,7 @@ that players who don't speak Hungarian can play too. This applies to all games:
   "Bomba (Bomb)".
 - Graphics text is `T("original", "English")`, without the padding, because it is placed
   by its real width. The few writings inside Repi's levels are translated in `Repi1/Palyak.cs` and `Repi2/Szovegek.cs`.
+  Many texts of Kimittud are parts of its pictures: `Kimittud/angol.txt` has the English ones as drawings, put together from the original letters.
 - The page has a `Hungarian (original) | English` switcher above the screen. It
   reloads the page with `?lang=`, so the game restarts in the other language. The
   choice is remembered; without one, the browser's language decides (Hungarian
@@ -105,6 +106,7 @@ go back to the JavaScript event loop; in the tests they complete at once.
 | `LABIRINT` | `orig/JATEK/LABIRINT.PAS` (1994) | Labirintus (Labyrinth), complete, including the demo and the best times (`CSUCS.LAB`) |
 | `TERLAB10` | `orig/JATEK/TERLAB10.PAS` (1994) | Térbeli labirintus (3D maze), complete. `LAB.PAS`, an unfinished rewrite, is not ported |
 | `TETRIS` | `orig/TETRIS` (1995) | Tetris, complete, with the intro and the top 10 (`TETRIS.HI`) |
+| `KIMITTUD` | `orig/KIMITTUD` (1995–1996) | Kimittud (Who Knows What), complete: intro, menu, game for one or two players, settings (`KIMITTUD.INI`), info, sound effects and music |
 
 ### Notes on REPIv1
 
@@ -187,6 +189,27 @@ go back to the JavaScript event loop; in the tests they complete at once.
 - The top 10 starts with the one in `orig/TETRIS`, Gaspar's own scores. The file is encoded (`not` and + 1995), so that nobody can write a better score in it.
 - "Tune" (`dallam`), for clearing the whole board, starts with `VILLAM; EXIT;`, so its melody is never played.
 - The EXE finds its files only in `c:\work\pas\egyeb\jatek\tetris`.
+
+### Notes on Kimittud
+
+- `KIMITTUD.EXE` is a small program that starts the parts one after the other: `MENU.PRG`, `GAME.PRG`, `BEALL.PRG` (settings)
+  and `INFO.PRG`. They are `.EXE` files that only run with a secret parameter, and they talk to each other through `KIMITTUD.INI`.
+  The port has the same parts. The game follows `GAME7.PAS`, the last of seven versions, which is the one in `GAME.PRG`.
+- The parts were compared with the `.PRG` files running in an emulator, with the same key presses at the same moments for both. In
+  11 games with all the presents, one and two players, and in the menu and the settings, about 65,000 pictures with their palettes were the same
+  pixel by pixel. So was the sound: every sample that the game sent to the Sound Blaster, effects and music mixed.
+- Sound: the timer is reprogrammed to 11,048 interrupts a second. Each one mixes a sample from the four voices of a MOD player
+  (Gaspar's own, `COUNTLEJ.PAS`) and four sound effects, and sends it straight to the Sound Blaster, or to the PC speaker as the
+  width of a pulse. Every 18th interrupt steps the clocks of the game too, so the music and the game have the same time, and the
+  speed does not depend on the PC.
+- The original starts with the PC speaker until something else is chosen in the settings. This PC has a Sound Blaster, so here that is
+  the first setting. The speaker is still there ("Szpíker zörög", the speaker rattles).
+- "Music quality" (Page Up and Page Down in the game) changes the rate that the player reckons with, but not the timer, so in fact it is the
+  pitch: a better quality plays the same music lower.
+- A worm can be at most 250 parts long here. The original has no check, and a longer worm would go on in the memory of the next one.
+- The text on the screen after quitting has an address and a phone number after Gaspar's name in the original. They are left out.
+- Left as they were: the spelling of the Hungarian texts ("Ballra", "modhatni"), the letters H, P, I and Q that work like arrow keys in the
+  settings, and the top 10 in `KIMITTUD.INI` that no part of the game uses.
 
 ## Font
 

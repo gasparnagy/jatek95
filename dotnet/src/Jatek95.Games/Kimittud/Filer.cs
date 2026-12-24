@@ -67,18 +67,18 @@ public sealed class Filer
     // --- names -----------------------------------------------------------------
 
     public static readonly Text[] MusicNames =
-        [new("Inkább csend", "Silence, please"), new("Jó kis kantrimuzik", "Good old country music")];
+        [new("Inkább csend", "Silence, please"), new("Jó kis kantrimuzik", "Nice country music")];
 
     public static readonly Text[] SoundNames =
     [
         new("Kussolnak a kukacok", "The worms shut up"), new("Szpíker zörög", "The speaker rattles"),
-        new("SB vagy efféle", "SB or something"),
+        new("SB vagy efféle", "SB or the like"),
     ];
 
     /// <summary>[1..5]</summary>
     public static readonly Text[] QualityNames =
     [
-        new("", ""), new("Még szól...", "It still plays..."), new("Rossz", "Bad"), new("Elmegy", "Will do"),
+        new("", ""), new("Még szól...", "Barely plays"), new("Rossz", "Bad"), new("Elmegy", "Will do"),
         new("Jó", "Good"), new("A legjobb", "The best"),
     ];
 

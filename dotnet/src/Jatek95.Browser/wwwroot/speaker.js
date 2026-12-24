@@ -1,4 +1,4 @@
-// PC speaker output: a square wave scheduled on the Web Audio clock.
+// PC speaker output: a square wave scheduled on the Web Audio clock. (And digital sound, see samples.)
 // .NET decides the pitch (PIT divisor) and the virtual time (ms) of each change;
 // this maps virtual time onto the audio clock.
 
@@ -11,6 +11,7 @@ export class Speaker {
   base = -1e9;
   lastT = 0;
   volume = 0.06;
+  pcm = null; // for the digital sound: pcm.js, once it is loaded
 
   /** Must be called from a user gesture (key press or click) the first time. */
   unlock() {
@@ -26,6 +27,11 @@ export class Speaker {
       lp.frequency.value = 7000;
       osc.connect(gate).connect(lp).connect(ctx.destination);
       osc.start();
+      // (No audio worklet: an old browser, or a page without https. Then there is no digital sound.)
+      ctx.audioWorklet?.addModule("pcm.js?v=dev").then(() => {
+        this.pcm = new AudioWorkletNode(ctx, "pcm", { numberOfInputs: 0, outputChannelCount: [1] });
+        this.pcm.connect(lp);
+      }).catch((e) => console.warn("no digital sound", e));
       this.ctx = ctx;
       this.osc = osc;
       this.gate = gate;
@@ -65,5 +71,10 @@ export class Speaker {
     if (!this.ctx) return;
     this.on(hz, vt);
     this.gate.gain.setValueAtTime(0, this.lastT + ms / 1000);
+  }
+
+  /** Digital sound: 8-bit samples for the sound card, or levels of the speaker's output. */
+  samples(samples, hz, speaker) {
+    if (this.ctx?.state === "running") this.pcm?.port.postMessage({ samples, hz, speaker }, [samples.buffer]);
   }
 }
