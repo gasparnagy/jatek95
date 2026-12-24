@@ -30,6 +30,12 @@ public interface IHost
     /// <summary>A beep of <paramref name="ms"/> that does not hold up the program (BEL).</summary>
     void SpeakerTone(double hz, double ms, double vt);
 
+    /// <summary>
+    /// The next piece of digital sound: 8-bit samples, <paramref name="hz"/> of them a second, following the
+    /// last piece without a gap. <paramref name="speaker"/>: they come from the PC speaker, not from a sound card.
+    /// </summary>
+    void PlaySamples(Span<byte> samples, double hz, bool speaker) { }
+
     /// <summary>The BIOS keyboard flags changed (lock lights).</summary>
     void KeyboardFlagsChanged(int flags) { }
 

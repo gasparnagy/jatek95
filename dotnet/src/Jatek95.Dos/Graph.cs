@@ -71,15 +71,33 @@ public sealed class Graph(Machine m)
         m.Graphics = screen;
     }
 
-    /// <summary>320x200 in 256 colours. The first 16 are the usual ones; the programs here load their own palette.</summary>
+    /// <summary>320x200 in 256 colours, with the palette that the VGA BIOS sets.</summary>
     static GraphScreen Vga256()
     {
         var s = new GraphScreen(320, 200, 1, colors: 256);
-        for (int c = 0; c < 256; c++)
+        for (int c = 0; c < 16; c++)
         {
-            uint rgba = c < 16 ? TextScreen.Palette[c] : 0;
+            uint rgba = TextScreen.Palette[c];
             s.SetRgb(c, (int)(rgba >> 2 & 63), (int)(rgba >> 10 & 63), (int)(rgba >> 18 & 63));
         }
+        int[] greys = [0, 5, 8, 11, 14, 17, 20, 24, 28, 32, 36, 40, 45, 50, 56, 63];
+        for (int i = 0; i < 16; i++) s.SetRgb(16 + i, greys[i], greys[i], greys[i]);
+
+        // Then 24 hues from blue to blue (through red and green), bright, dark and darker, each of them in
+        // three saturations: a row has the five values that a component can have.
+        int[][] levels =
+        [
+            [0, 16, 31, 47, 63], [31, 39, 47, 55, 63], [45, 49, 54, 58, 63],
+            [0, 7, 14, 21, 28], [14, 17, 21, 24, 28], [20, 22, 24, 26, 28],
+            [0, 4, 8, 12, 16], [8, 10, 12, 14, 16], [11, 12, 13, 15, 16],
+        ];
+        static int Level(int hue) => (hue % 24) switch { < 4 and var h => h, <= 12 => 4, < 16 and var h => 16 - h, _ => 0 };
+        for (int i = 0; i < 9 * 24; i++)
+        {
+            var row = levels[i / 24];
+            s.SetRgb(32 + i, row[Level(i)], row[Level(i + 16)], row[Level(i + 8)]);
+        }
+        for (int c = 248; c < 256; c++) s.SetRgb(c, 0, 0, 0);
         return s;
     }
 

@@ -53,8 +53,62 @@ public sealed class Clock
         lastYield = realBase;
     }
 
+    // --- a reprogrammed timer --------------------------------------------------
+
+    // How far a program with a fast timer may be ahead of real time, before it sleeps. The browser cannot
+    // sleep for less than about 4 ms, and such a program asks for less than 2.
+    const double FastAhead = 8;
+    const double FastSlice = 10;
+
+    Action? fastInterrupt;
+    double fastHz, fastStart;
+    long fastTicks;
+
+    /// <summary>
+    /// The timer reprogrammed to thousands of interrupts a second, to play digital sound (null: back to
+    /// the normal one). The interrupts follow the virtual clock exactly, and they come during Delay().
+    /// </summary>
+    public void SetFastTimer(double hz, Action? interrupt)
+    {
+        (fastHz, fastInterrupt) = (hz, interrupt);
+        (fastStart, fastTicks) = (Vt, 0);
+    }
+
+    async Task FastDelay(double ms)
+    {
+        while (ms > 0)
+        {
+            double slice = Math.Min(ms, FastSlice);
+            ms -= slice;
+            Vt += slice;
+            // (the small number is for the rounding errors of the many small steps)
+            long due = (long)((Vt - fastStart) * fastHz / 1000 + 1e-3);
+            for (; fastInterrupt is not null && fastTicks < due; fastTicks++) fastInterrupt();
+            var ahead = realBase + Vt - host.Now;
+            if (ahead > FastAhead)
+            {
+                await host.Sleep(ahead);
+                lastYield = host.Now;
+            }
+            else if (ahead < -250)
+            {
+                Sync();
+            }
+            else if (host.Now - lastYield > 12)
+            {
+                await host.Yield();
+                lastYield = host.Now;
+            }
+        }
+    }
+
     public async Task Delay(double ms)
     {
+        if (fastInterrupt is not null)
+        {
+            await FastDelay(ms);
+            return;
+        }
         Vt += Math.Max(0, ms);
         var wait = realBase + Vt - host.Now;
         if (wait > 0)
@@ -75,7 +129,12 @@ public sealed class Clock
     }
 
     /// <summary>Call after the program waited for something outside its control (a key).</summary>
-    public void Sync() => Vt = host.Now - realBase;
+    public void Sync()
+    {
+        double vt = host.Now - realBase;
+        fastStart += vt - Vt; // the fast timer does not make up for the time that was skipped
+        Vt = vt;
+    }
 
     /// <summary>Yield now and then so that tight polling loops keep the page alive.</summary>
     public async Task MaybeYield()

@@ -11,7 +11,7 @@ public sealed class HaltException(int code = 0) : Exception("halt")
 /// <summary>A program for the virtual PC, like an .EXE.</summary>
 public delegate Task Program(Machine m);
 
-/// <summary>The virtual PC: screen, keyboard, speaker, clock, the CRT unit, a small disk.</summary>
+/// <summary>The virtual PC: screen, keyboard, speaker, sound card, clock, the CRT unit, a small disk.</summary>
 public sealed class Machine
 {
     public IHost Host { get; }
@@ -22,6 +22,7 @@ public sealed class Machine
     public Clock Clock { get; }
     public Keyboard Keyboard { get; }
     public Speaker Speaker { get; }
+    public Dac Dac { get; }
     public TextScreen Screen { get; } = new();
     public Crt Crt { get; }
 
@@ -42,6 +43,7 @@ public sealed class Machine
         Clock = new Clock(host);
         Keyboard = new Keyboard(host);
         Speaker = new Speaker(host, Clock);
+        Dac = new Dac(host);
         Crt = new Crt(this);
         Disk = new Disk(host);
     }
@@ -66,6 +68,7 @@ public sealed class Machine
         {
             Speaker.NoSound();
             Clock.TimerInterrupt = null;
+            Clock.SetFastTimer(0, null);
             Keyboard.Interrupt = null;
             Params = caller; // back to the program that started this one (Exec)
         }

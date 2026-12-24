@@ -45,6 +45,7 @@ const pageTexts = {
     helpLabirint: "Mozgás: nyilak · Gyorsítás: Shift + nyilak · Új játék: U · Demó: D · Segítség: F1 · Kilépés: Esc",
     helpTerlab: "Indulás: bármelyik billentyű · Előre: ↑ · Fordulás a nyílásokba: ← → · Hátraarc: ↓ · Térkép: F3 · Kilépés: Esc",
     helpTetris: "Mozgatás: ← → · Forgatás: ↑ · Le: ↓ · Ledobás: szóköz · Következő szint: Page Up · Szünet: P · Kilépés: Esc",
+    helpKimittud: "Menü: nyilak, Enter · Mozgás: nyilak · Megfordulás: szóköz · 2. kukac: W A D Z, Ctrl · Szünet: P · Zene: M · Kilépés: Esc",
     scrollTitle: "Kattints: hang be/ki (Scroll Lock)",
     keyboard: "Billentyűzet",
   },
@@ -56,6 +57,7 @@ const pageTexts = {
     helpLabirint: "Move: arrows · Faster: Shift + arrows · New game: U · Demo: D · Help: F1 · Quit: Esc",
     helpTerlab: "Start: any key · Walk: ↑ · Turn into an opening: ← → · Turn back: ↓ · Map: F3 · Quit: Esc",
     helpTetris: "Move: ← → · Turn: ↑ · Down: ↓ · Drop: Space · Next level: Page Up · Pause: P · Quit: Esc",
+    helpKimittud: "Menu: arrows, Enter · Move: arrows · Turn back: Space · 2nd worm: W A D Z, Ctrl · Pause: P · Music: M · Quit: Esc",
     scrollTitle: "Click: sound on/off (Scroll Lock)",
     keyboard: "Keyboard",
   },
@@ -116,6 +118,7 @@ runtime.setModuleImports("main.js", {
     on: (hz, vt) => speaker.on(hz, vt),
     off: (vt) => speaker.off(vt),
     tone: (hz, ms, vt) => speaker.tone(hz, ms, vt),
+    samples: (view, hz, direct) => speaker.samples(view.slice(), hz, direct),
   },
   setLeds: (flags) => {
     for (const [id, bit] of leds) document.getElementById(id).classList.toggle("on", (flags & bit) !== 0);

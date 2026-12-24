@@ -36,6 +36,9 @@ public static partial class Interop
     [JSImport("speaker.tone", Module)]
     internal static partial void SpeakerTone(double hz, double ms, double vt);
 
+    [JSImport("speaker.samples", Module)]
+    internal static partial void PlaySamples([JSMarshalAs<JSType.MemoryView>] Span<byte> samples, double hz, bool speaker);
+
     [JSImport("setLeds", Module)]
     internal static partial void SetLeds(int flags);
 

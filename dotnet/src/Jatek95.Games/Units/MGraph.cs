@@ -22,7 +22,7 @@ public sealed record MyImage(int Sx, int Sy, byte[] Pixels)
 
 /// <summary>
 /// MGRAPH and MPC: Gaspar's own units for the 320x200 mode with 256 colours, which are lost. These
-/// are the routines that Tetris uses, after the machine code in TETRIS.EXE.
+/// are the routines that Tetris and Kimittud use, after the machine code in their EXEs.
 /// </summary>
 /// <remarks>BGI is slow, so the pictures are copied straight to the video memory at A000:0.</remarks>
 public sealed class MGraph(Machine m)
@@ -40,6 +40,9 @@ public sealed class MGraph(Machine m)
     /// <summary>SetOutputScreen: a picture in the memory to draw on; null is the screen itself.</summary>
     public byte[]? OutputScreen { get; set; }
 
+    /// <summary>SetBackColor: the colour that PutMyImage leaves out when <c>mind</c> is false.</summary>
+    public int BackColor { get; set; }
+
     byte[] Out => OutputScreen ?? Kep;
 
     /// <summary>Copy a part of the output screen. Like in the original, there is no check for the edges.</summary>
@@ -53,7 +56,8 @@ public sealed class MGraph(Machine m)
     }
 
     /// <summary>
-    /// Put a picture on the output screen: all of it, or only the pixels that are not 0. It may hang
+    /// Put a picture on the output screen: all of it, or only the pixels that are not
+    /// <see cref="BackColor"/> (normally 0). It may hang
     /// over the top and the bottom of the screen, but not over the sides.
     /// </summary>
     public void PutMyImage(int x, int y, MyImage image, bool mind)
@@ -63,7 +67,7 @@ public sealed class MGraph(Machine m)
             var from = image.Pixels.AsSpan(row * image.Sx, image.Sx);
             int to = (y + row) * Sorhossz + x;
             for (int i = 0; i < from.Length; i++)
-                if (mind || from[i] != 0) Out[(ushort)(to + i)] = from[i];
+                if (mind || from[i] != BackColor) Out[(ushort)(to + i)] = from[i];
         }
         if (OutputScreen is null) KepValtozott();
     }
@@ -103,6 +107,21 @@ public sealed class MGraph(Machine m)
     public byte[] Betolt(string name) => m.Disk.Load(name) ?? throw new FileNotFoundException("game file", name);
 
     public void LoadPalette(string name) => SetAllPalette(Betolt(name));
+
+    /// <summary>Show a 320x200 .PCX picture (Kimittud calls them .KPC) with its palette.</summary>
+    public void PcxView(string name)
+    {
+        var file = Betolt(name);
+        for (int at = 128, to = 0; to < Sorhossz * Sorok;)
+        {
+            int n = 1, b = file[at++];
+            if (b >= 0xc0) (n, b) = (b & 0x3f, file[at++]);
+            Kep.AsSpan(to, n).Fill((byte)b);
+            to += n;
+        }
+        SetAllPalette([.. file[^768..].Select(v => (byte)(v >> 2))]); // 0 to 255 in a PCX
+        KepValtozott();
+    }
 
     /// <summary>
     /// Show an .MPC picture: a palette, then packed pixels. A byte under 128 is followed by that many
