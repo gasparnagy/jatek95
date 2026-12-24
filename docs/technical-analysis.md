@@ -99,6 +99,7 @@ Battleship against the computer on a 10×10 grid with 5 ships, played with the m
 
 - **Windows 3.1** program: Turbo Pascal for Windows with ObjectWindows (`WinTypes, WinProcs, OWindows, Strings`).
 - `TORP.PCX` is an 800×600 design with two grids, a radar and ship sprites, but the code still draws plain text with `TextOut`, so the game looks unfinished.
+- It is unfinished: the program places five ships at random and shoots at them, one shot a click. The player has no ships and cannot shoot, and nobody wins. The [.NET version](../dotnet/README.md#notes-on-torpedó) adds these.
 - Uses only standard TPW units. Source only, no EXE.
 
 ## What can run today

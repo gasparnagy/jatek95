@@ -29,6 +29,16 @@ header {
   gap: 18px;
   width: min(96vw, calc((100vh - 100px) * 4 / 3));
 }
+/* The window of a Windows program (Torpedó): 318x484, no monitor around it */
+body.window #screen {
+  width: min(96vw, calc((100vh - 100px) * 318 / 484));
+  aspect-ratio: 318 / 484;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+  border-radius: 0;
+  touch-action: none; /* a finger moves ships, not the page */
+}
+body.window header { flex-wrap: wrap; width: min(96vw, max(420px, (100vh - 100px) * 318 / 484)); }
+body.window .led { display: none; }
 header .name {
   color: #c8c8c8;
 }
@@ -77,6 +87,7 @@ footer {
   #touch { display: block; }
   footer { display: none; }
   #screen, header { width: min(96vw, calc((100vh - 180px) * 4 / 3)); }
+  body.window #screen { width: min(96vw, calc((100dvh - 60px) * 318 / 484)); }
 }
 .keys {
   display: flex;

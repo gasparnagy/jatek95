@@ -4,9 +4,10 @@ namespace Jatek95.Dos;
 
 /// <summary>
 /// A graphics mode: 16-colour VGA (640x350 with two pages, or 640x480 with one), 256-colour VGA
-/// (320x200), or a monochrome Hercules card (720x348 with two pages).
+/// (320x200), or a monochrome Hercules card (720x348 with two pages). The window of a Windows
+/// program is one too, with the 16 colours of Windows.
 /// </summary>
-public sealed class GraphScreen(int width, int height, int pageCount, int colors = 16)
+public sealed class GraphScreen(int width, int height, int pageCount, int colors = 16, uint[]? ownPalette = null)
 {
     // Black and white: colour 1 of a Hercules card is a lit pixel.
     static readonly uint[] MonoPalette = [TextScreen.Palette[0], TextScreen.Palette[15]];
@@ -14,7 +15,7 @@ public sealed class GraphScreen(int width, int height, int pageCount, int colors
     /// <summary>Size of the video memory window at A000:0, all of which a program can use in the 256-colour mode.</summary>
     public const int WindowSize = 0x10000;
 
-    readonly uint[] palette = colors switch
+    readonly uint[] palette = ownPalette ?? colors switch
     {
         2 => MonoPalette,
         256 => new uint[256],
@@ -55,6 +56,13 @@ public sealed class GraphScreen(int width, int height, int pageCount, int colors
     public void Fill(int x1, int y1, int x2, int y2, byte color)
     {
         for (int y = y1; y <= y2; y++) pages[ActivePage].AsSpan(y * Width + x1, x2 - x1 + 1).Fill(color);
+        dirty = true;
+    }
+
+    /// <summary>Put a whole picture on the page, one byte a pixel.</summary>
+    public void Load(ReadOnlySpan<byte> picture)
+    {
+        picture.CopyTo(pages[ActivePage]);
         dirty = true;
     }
 

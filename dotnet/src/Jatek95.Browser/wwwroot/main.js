@@ -46,6 +46,7 @@ const pageTexts = {
     helpTerlab: "Indulás: bármelyik billentyű · Előre: ↑ · Fordulás a nyílásokba: ← → · Hátraarc: ↓ · Térkép: F3 · Kilépés: Esc",
     helpTetris: "Mozgatás: ← → · Forgatás: ↑ · Le: ↓ · Ledobás: szóköz · Következő szint: Page Up · Szünet: P · Kilépés: Esc",
     helpKimittud: "Menü: nyilak, Enter · Mozgás: nyilak · Megfordulás: szóköz · 2. kukac: W A D Z, Ctrl · Szünet: P · Zene: M · Kilépés: Esc",
+    helpTorpedo: "Egér vagy ujj: húzd a hajókat, kattints a lövéshez · Szóköz: véletlen elhelyezés · Nyilak, Enter: lövés · Új játék: F2 · Szabályok: F1",
     scrollTitle: "Kattints: hang be/ki (Scroll Lock)",
     keyboard: "Billentyűzet",
   },
@@ -58,6 +59,7 @@ const pageTexts = {
     helpTerlab: "Start: any key · Walk: ↑ · Turn into an opening: ← → · Turn back: ↓ · Map: F3 · Quit: Esc",
     helpTetris: "Move: ← → · Turn: ↑ · Down: ↓ · Drop: Space · Next level: Page Up · Pause: P · Quit: Esc",
     helpKimittud: "Menu: arrows, Enter · Move: arrows · Turn back: Space · 2nd worm: W A D Z, Ctrl · Pause: P · Music: M · Quit: Esc",
+    helpTorpedo: "Mouse or finger: drag the ships, click to shoot · Space: random placement · Arrows, Enter: shoot · New game: F2 · Rules: F1",
     scrollTitle: "Click: sound on/off (Scroll Lock)",
     keyboard: "Keyboard",
   },
@@ -110,6 +112,8 @@ runtime.setModuleImports("main.js", {
       canvas.height = height;
       image = ctx.createImageData(width, height);
       pixels = new Uint8Array(image.data.buffer);
+      // The window of a Windows program is taller than it is wide; everything else is a 4:3 monitor.
+      document.body.classList.toggle("window", height > width);
     }
     view.copyTo(pixels);
     ctx.putImageData(image, 0, 0);
@@ -146,6 +150,32 @@ window.addEventListener("keydown", (e) => {
 window.addEventListener("keyup", (e) => net.KeyUp(e.code, e.shiftKey, e.ctrlKey, e.altKey));
 window.addEventListener("blur", () => net.Blur());
 canvas.addEventListener("pointerdown", () => speaker.unlock());
+
+// The mouse, for the Windows program. A finger is a mouse with its button down.
+const [MOVE, DOWN, UP] = [0, 1, 2];
+const AWAY = -1000; // the pointer is not over the screen
+const mouse = (action, e) => {
+  const r = canvas.getBoundingClientRect();
+  net.Mouse(action,
+    Math.floor((e.clientX - r.left) * canvas.width / r.width),
+    Math.floor((e.clientY - r.top) * canvas.height / r.height), e.button === 2);
+};
+canvas.addEventListener("pointermove", (e) => { if (e.isPrimary) mouse(MOVE, e); });
+canvas.addEventListener("pointerdown", (e) => {
+  if (!e.isPrimary || (e.button !== 0 && e.button !== 2) || !net.UsesMouse()) return;
+  canvas.setPointerCapture(e.pointerId);
+  mouse(DOWN, e);
+});
+// While a button is held, the browser reports the other one as a move.
+canvas.addEventListener("mousedown", (e) => { if (e.button === 2 && e.buttons & 1) mouse(DOWN, e); });
+canvas.addEventListener("pointerup", (e) => {
+  if (!e.isPrimary) return;
+  mouse(UP, e);
+  if (e.pointerType !== "mouse") net.Mouse(MOVE, AWAY, AWAY, false);
+});
+canvas.addEventListener("pointercancel", () => net.Mouse(UP, AWAY, AWAY, false));
+canvas.addEventListener("pointerleave", () => net.Mouse(MOVE, AWAY, AWAY, false));
+canvas.addEventListener("contextmenu", (e) => { if (net.UsesMouse()) e.preventDefault(); });
 
 // Scroll Lock (= sound on/off in Bomba) can be clicked for keyboards without one.
 document.getElementById("led-scroll").addEventListener("click", () => {
