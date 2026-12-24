@@ -15,7 +15,7 @@ The sources rely on a personal library of units that lived in `c:\work\pas\units
 | `mtime` | Kimittud | Timer/timing helpers |
 | `mmusic` | Kimittud | Music playback, `MusicType` |
 | `eger` ("mouse") | Kimittud tools (`SZIN.PAS`, `KONV.PAS`) | Mouse: `egerinit`, `egerbe`, `balgomb` |
-| `matunit` | Labirintus | Probably maths helpers (`{$N+}` is on) |
+| `matunit` | Labirintus | Maths helpers; the game uses only `hat(x, y)`, which is x to the power of y |
 | `image` | Tetris (commented out) | Not needed |
 
 ## Units that are present

@@ -23,7 +23,7 @@ language; type `HELP` at the `C:\JATEK>` prompt.
 | Project | What it is |
 |---|---|
 | `src/Jatek95.Dos` | The virtual 1995 PC, a plain class library with no browser code: VGA text mode (`TextScreen`, renders into an RGBA buffer), Turbo Pascal `Crt`, 16-colour VGA and monochrome Hercules graphics (`GraphScreen`) with Borland's `Graph` unit and its stroked `.CHR` fonts, BIOS `Keyboard` with typematic repeat, PC `Speaker` (PIT divisor), virtual `Clock`, `TypedFile` with `IOResult`, TP's `Random`, the Hungarian CWI-2 code page. Everything outside the PC goes through `IHost`. |
-| `src/Jatek95.Games` | The games, ported line by line from the Pascal source: `Bomba`, `Csucsnez`, REPIv1 (`Repi1/`), REPIv2 (`Repi2/`), the 3D maze (`Labirintus/`), the reconstructed `crtkieg` unit, and the small `C:\JATEK>` shell. A program is a class: Pascal globals are fields, procedures are methods with their original names. |
+| `src/Jatek95.Games` | The games, ported line by line from the Pascal source: `Bomba`, `Csucsnez`, REPIv1 (`Repi1/`), REPIv2 (`Repi2/`), the 2D and the 3D maze (`Labirintus/`), the reconstructed `crtkieg` unit, and the small `C:\JATEK>` shell. A program is a class: Pascal globals are fields, procedures are methods with their original names. |
 | `src/Jatek95.Browser` | The WebAssembly app: `BrowserHost` implements `IHost` with `[JSImport]`, `Interop` exports keys, touch buttons and animation frames to JavaScript. `wwwroot/` is the thin JS shim: canvas, Web Audio, key events, on-screen keys, localStorage. |
 | `tests/Jatek95.Specs` | Reqnroll + xUnit project for scenarios that play the games. It has no feature files or step definitions at the moment, only the `VirtualPc` they can build on. `VirtualPc` is an `IHost` with simulated time: the program runs on its own thread and stops when it needs a key or when the time a step allowed is used up, so a scenario like "1 second passes" runs in microseconds and the same every time. |
 
@@ -100,6 +100,7 @@ go back to the JavaScript event loop; in the tests they complete at once.
 | `CSUCSNEZ` | `orig/JATEK/CSUCSNEZ.PAS` | High-score viewer |
 | `REPIBAT` | `orig/REPI/REGI` (1994) | REPIv1, complete: intro, menu, game with the 4 levels, recorded demo, high scores (`CSUCS.REP`) |
 | `REPIV2` | `orig/REPI` (1994–1995) | REPIv2, complete: one level (`TESZT.KEP`), no menu and no high scores, like the original |
+| `LABIRINT` | `orig/JATEK/LABIRINT.PAS` (1994) | Labirintus (Labyrinth), complete, including the demo and the best times (`CSUCS.LAB`) |
 | `TERLAB10` | `orig/JATEK/TERLAB10.PAS` (1994) | Térbeli labirintus (3D maze), complete. `LAB.PAS`, an unfinished rewrite, is not ported |
 
 ### Notes on REPIv1
@@ -153,6 +154,18 @@ go back to the JavaScript event loop; in the tests they complete at once.
   narrow for a dot. `FloodFiller` works the same way.
 - The game draws without any `Delay`, so on a PC of 1994 a step with a held key took as long as the drawing. Here only the
   keyboard's repeat rate limits it.
+
+### Notes on Labirintus
+
+- It was compared with its source in the same way as the 3D maze: mazes of all three levels, moving with and without Shift,
+  the F1 help, a new game, a whole walk to the goal, and the demo's way to the goal.
+- The source looks for the graphics card by itself, but the picture is drawn for the 720×348 of a Hercules card.
+- The speed of the player is the keyboard's repeat rate, 10.9 steps a second, and three times that with Shift. That is why the game
+  does not believe a time under 30 seconds.
+- The demo does not wait at all in the original. Here a step takes 3 ms, an estimate from the number of machine
+  instructions that a step needed to draw.
+- On the hard level the bar of the distance stops in a long demo: its step counter is a 16-bit integer that turns negative after 32,767
+  steps, and then `m mod 10 = 5` is never true. This is in the original too.
 
 ## Font
 
