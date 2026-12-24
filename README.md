@@ -115,9 +115,15 @@ Does anyone still play Tetris? This one is still pretty good.
 ### Kimittud (Who Knows What)
 
 <!-- story:kimittud -->
-Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.
+Kimittud was my last finished game. I wanted something simple and funny that I could play with my brother.
 
-Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet.
+It builds on what I had learned with Tetris, but with a big improvement: real sound. The built-in Pascal routine could only play a single tone on the speaker. Real sound, like a WAV file, is a long sequence of numbers that has to be sent out at exactly the right speed. So a timer interrupts the game 11,025 times a second, just to send the next number to the sound card. (If you had one. If not, the PC speaker did its best.)
+
+This also made it possible to play MOD music, where the notes are played with pre-recorded instruments. Here you get a country song with banjo, steel guitar and tambourine, for as long as you can stand it. I got the MOD player from a schoolmate and adapted it to my needs.
+
+We played this game a lot and filled it with jokes and Hungarian cultural references, like the "black soup" that gives you uncontrollable speed. The music setting "Inkább csend" ("Rather silence") became a catchphrase in our family.
+
+The maze is a simple text file. To recreate the "dojo mode" we once played, remove the inner walls from `orig/KIMITTUD/TABLA.DAT` and rebuild the game. Then nothing stands between you and the other worms!
 <!-- /story -->
 
 ### Torpedó (Battleship)
