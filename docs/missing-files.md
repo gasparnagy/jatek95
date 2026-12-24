@@ -7,9 +7,9 @@ The sources rely on a personal library of units that lived in `c:\work\pas\units
 | Unit | Used by | What it seems to provide (from how it is called) |
 |---|---|---|
 | `crtkieg` ("CRT extension") | Bomba, Labirintus, all Repi versions, `ZENE.PAS` | Text-mode helpers such as `cursoron`, `cursoroff` |
-| `mgraph` | 3D maze (`LAB.PAS`), Tetris, Kimittud | Graphics init `initgr(driver, mode)` with a `bgi` path variable, the `SVGA256` driver constant, `screen256tip` for direct mode-13h access, `rgbtip` palette type |
-| `keyint` | Tetris, Kimittud, new Repi (optional, `{$DEFINE KEYINT}`) | Own keyboard interrupt handler: `initkey`, `endkey`, key state |
-| `mpc` | Tetris (`mpcview`), `KIVAG.PAS` | Loader/viewer for the own `.MPC` picture format |
+| `mgraph` | 3D maze (`LAB.PAS`), Tetris, Kimittud | Graphics init `initgr(driver, mode)` with a `bgi` path variable, the `SVGA256` driver constant, `screen256tip` for direct mode-13h access, `rgbtip` palette type. The part that Tetris uses was recovered from the machine code in `TETRIS.EXE` (`dotnet/src/Jatek95.Games/Units/MGraph.cs`) |
+| `keyint` | Tetris, Kimittud, new Repi (optional, `{$DEFINE KEYINT}`) | Own keyboard interrupt handler: `initkey`, `endkey`, key state. Recovered from `TETRIS.EXE` (`Units/KeyInt.cs`) |
+| `mpc` | Tetris (`mpcview`), `KIVAG.PAS` | Loader/viewer for the own `.MPC` picture format. `mpcview` was recovered from `TETRIS.EXE` (`Units/MGraph.cs`) |
 | `mcrt` | Kimittud | Probably extra CRT/keyboard helpers |
 | `msystem` | Kimittud | System helpers; `KIMITTUD.PAS` calls `Done` from it or from `filer` |
 | `mtime` | Kimittud | Timer/timing helpers |

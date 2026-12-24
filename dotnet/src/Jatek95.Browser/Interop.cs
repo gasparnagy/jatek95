@@ -94,7 +94,7 @@ public static partial class Interop
     public static void TouchDown(string key, string id)
     {
         if (key == "Shift") Machine?.Keyboard.SetShift(true);
-        else if (Machine is not null && Keyboard.FromKeyName(key) is Key k) Machine.Keyboard.Press(k, id);
+        else Machine?.Keyboard.Press(key, id);
     }
 
     [JSExport]

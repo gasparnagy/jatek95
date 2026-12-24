@@ -102,12 +102,94 @@ public sealed class Keyboard(IHost host)
         return null;
     }
 
+    // --- INT 9 -----------------------------------------------------------------
+
+    // Scan codes by the place of the key (KeyboardEvent.code). The grey arrows and the numeric
+    // keypad have the same ones.
+    static readonly Dictionary<string, byte[]> ScanCodes = MakeScanCodes();
+
+    static Dictionary<string, byte[]> MakeScanCodes()
+    {
+        var codes = new Dictionary<string, byte[]>
+        {
+            ["Pause"] = [29, 69], // the keyboard sends Ctrl + Num Lock for it
+        };
+        void Row(int first, params string[] names)
+        {
+            for (int i = 0; i < names.Length; i++) codes[names[i]] = [(byte)(first + i)];
+        }
+        static string[] Letters(string row) => [.. row.Select(c => $"Key{c}")];
+        Row(1, "Escape", "Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7", "Digit8", "Digit9",
+            "Digit0", "Minus", "Equal", "Backspace", "Tab");
+        Row(16, [.. Letters("QWERTYUIOP"), "BracketLeft", "BracketRight", "Enter", "ControlLeft"]);
+        Row(30, [.. Letters("ASDFGHJKL"), "Semicolon", "Quote", "Backquote", "ShiftLeft", "Backslash"]);
+        Row(44, [.. Letters("ZXCVBNM"), "Comma", "Period", "Slash", "ShiftRight", "NumpadMultiply", "AltLeft", "Space",
+            "CapsLock", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "NumLock", "ScrollLock"]);
+        Row(71, "Numpad7", "Numpad8", "Numpad9", "NumpadSubtract", "Numpad4", "Numpad5", "Numpad6", "NumpadAdd",
+            "Numpad1", "Numpad2", "Numpad3", "Numpad0", "NumpadDecimal");
+        Row(71, "Home", "ArrowUp", "PageUp");
+        Row(79, "End", "ArrowDown", "PageDown", "Insert", "Delete");
+        (codes["ArrowLeft"], codes["ArrowRight"]) = ([75], [77]);
+        (codes["ControlRight"], codes["AltRight"], codes["NumpadEnter"], codes["NumpadDivide"]) = ([29], [56], [28], [53]);
+        return codes;
+    }
+
+    // The keys that are down, as the program's own interrupt handler has seen them.
+    readonly Dictionary<string, byte[]> down = [];
+
+    /// <summary>
+    /// A program's own handler of the keyboard interrupt (INT 9), or null. It gets the scan code
+    /// of every key that goes down, and the same + 80h when it goes up. While there is one, the
+    /// BIOS sees no keys.
+    /// </summary>
+    public Action<byte>? Interrupt
+    {
+        get;
+        set
+        {
+            field = value;
+            down.Clear();
+            StopRepeat();
+        }
+    }
+
+    bool InterruptDown(string code, string id)
+    {
+        if (!ScanCodes.TryGetValue(code, out var scans)) return false;
+        down[id] = scans;
+        foreach (var scan in scans) Interrupt!(scan);
+        return true;
+    }
+
+    void InterruptUp(string id)
+    {
+        if (!down.Remove(id, out var scans)) return;
+        foreach (var scan in scans) Interrupt?.Invoke((byte)(scan | 0x80));
+    }
+
+    /// <summary>A key goes down on the screen (a touch key), by its KeyboardEvent.key name, until Release(id).</summary>
+    public void Press(string name, string id)
+    {
+        if (Interrupt is not null)
+        {
+            Activity?.Invoke();
+            InterruptDown(name == " " ? "Space" : name.Length == 1 ? $"Key{char.ToUpperInvariant(name[0])}" : name, id);
+        }
+        else if (FromKeyName(name) is Key k)
+        {
+            Press(k, id);
+        }
+    }
+
+    // --- the real keyboard -----------------------------------------------------
+
     /// <summary>A key went down on the real keyboard. Returns true if the browser should not handle it.</summary>
     public bool KeyDown(string key, string code, bool shift, bool ctrl, bool alt, bool meta, bool repeat)
     {
         Activity?.Invoke();
         UpdateShift(shift, ctrl, alt);
         if (meta) return false; // leave browser shortcuts alone
+        if (Interrupt is not null) return InterruptDown(code, code);
         switch (key)
         {
             case "ScrollLock": ToggleScrollLock(); return true;
@@ -149,6 +231,7 @@ public sealed class Keyboard(IHost host)
     public void Release(string id)
     {
         if (id == heldId) StopRepeat();
+        InterruptUp(id);
     }
 
     public void StopRepeat() => heldId = "";
@@ -157,6 +240,7 @@ public sealed class Keyboard(IHost host)
     public void ReleaseAll()
     {
         StopRepeat();
+        foreach (var id in down.Keys.ToList()) InterruptUp(id);
         UpdateShift(false, false, false);
     }
 
