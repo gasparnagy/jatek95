@@ -85,9 +85,13 @@ The result? A game that is still playable after 30+ years. Try the "hard" level 
 ### Repi 2 (Plane 2)
 
 <!-- story:repi2 -->
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+Repi 2 started as a technical experiment: could I give Repi better graphics without compromising the performance? The graphics library I knew was too slow, but I found out that you can redefine the text-mode characters as arbitrary bitmaps. The result looks like a graphical game, but runs at the speed of a text-mode one. I was really proud of this, because I had never seen any other program do the same trick.
 
-Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.
+I learned about object-oriented programming around the same time and realized that it suits games well, so I rewrote the whole game with objects. That allowed me to add new features: objects can have their own energy level, so you have to keep shooting to destroy them. There are also new enemies that move on their own: bats flapping their wings and, you will not believe it, enemy planes!
+
+Finally, I learned how to use a real 100 Hz clock, which made the game speed more independent of the hardware.
+
+While the concept worked fine, I never spent the time to design proper levels. There is only a test level, with plenty of quotes from my favorite band. So for the overall game experience, the first Repi still wins. But can you find out how to win Repi 2 without touching the keyboard?
 <!-- /story -->
 
 ### Tetris
