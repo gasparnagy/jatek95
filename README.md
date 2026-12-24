@@ -57,17 +57,21 @@ I played it with my brother, so of course there is a high-score table, with a se
 ### Labirintus (Labyrinth)
 
 <!-- story:labirintus -->
-Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.
+Every child is fascinated by labyrinths. But there is a problem: the ones that are hard enough to be challenging are even harder to make. Computers can help. This game generates a new labyrinth in moments, at three difficulty levels. It is even guaranteed that it can be solved! The trick is simple: every new wall leaves a small gap before each wall it meets.
 
-Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet.
+Unfortunately, a complicated labyrinth is not necessarily fun, even if you try to spice it up with a timer, a distance meter and funny messages. So this remained a concept. But make sure you try the demo mode (press "D") and watch the computer find the way with its left hand on the wall.
+
+Would 3D make this better?
 <!-- /story -->
 
 ### Térbeli labirintus (3D maze)
 
 <!-- story:terlab -->
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+I was never a hero of first-person shooter (FPS) games, but I was curious how they were made. This game was an experiment to find out. With some minimalistic perspective maths (in this version, just precalculated numbers), the labyrinth becomes real. Almost.
 
-Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.
+A few months later I started a second version with a real perspective formula and solid walls, but it never became a game. Much later, at university, I learned about ray tracing and other cool stuff, but I never came back to add them to this game.
+
+I don't think anyone has ever played this game to the end. You can be the first! (If you get lost, F3 shows the map.)
 <!-- /story -->
 
 ### Repi (Plane)
