@@ -85,13 +85,13 @@ The result? A game that is still playable after 30+ years. Try the "hard" level 
 ### Repi 2 (Plane 2)
 
 <!-- story:repi2 -->
-Repi 2 is a technical concept for providing better graphics for my REPI game, but withoyt compromizing the performance. The graphics library that I was aware of was too slow for such a game, but I found out that you can redifine the console characters to arbitrary bitmaps and with that achive a graphical-looking game with the speed of the console app. I was really proud of this, because I have never seen any other app doing the same trick.
+Repi 2 started as a technical experiment: could I give Repi better graphics without compromising the performance? The graphics library I knew was too slow, but I found out that you can redefine the text-mode characters as arbitrary bitmaps. The result looks like a graphical game, but runs at the speed of a text-mode one. I was really proud of this, because I had never seen any other program do the same trick.
 
-I also learned about object-oriented programming around the same time, and realized that this concept fits well to my gamne concept, so I rewrote the whole game with objects. That allowed me to add new features as well: the objects might have own energy level, so by shooting them long enough, they can be disposed. And now there are new enemy objects with their own autonomous movements: bats flying up and down as they flap with teir wings and - you will not believe - enemy planes!
+I learned about object-oriented programming around the same time and realized that it suits games well, so I rewrote the whole game with objects. That allowed me to add new features: objects can have their own energy level, so you have to keep shooting to destroy them. There are also new enemies that move on their own: bats flapping their wings and, you will not believe it, enemy planes!
 
-And finally, I also learned how to use a real 100Hz clock, with that the game speed become more independent of the running hardware.
+Finally, I learned how to use a real 100 Hz clock, which made the game speed more independent of the hardware.
 
-While the concept worked fine, I did not spend the time to develop sophisticated game level boards (only a test board with plenty of quotes from my favorite band). So for overall game experience, still REPI is for the win. 
+While the concept worked fine, I never spent the time to design proper levels. There is only a test level, with plenty of quotes from my favorite band. So for the overall game experience, the first Repi still wins. But can you find out how to win Repi 2 without touching the keyboard?
 <!-- /story -->
 
 ### Tetris
