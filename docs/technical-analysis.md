@@ -22,7 +22,7 @@ How the technology changes over time:
 
 ### Labirintus (`orig/JATEK/LABIRINT.PAS`, Mar 1994)
 
-Top-down maze that you walk through against the clock, with a demo mode, an F1 help screen and a best-times list.
+Top-down maze that you walk through against the clock, with a demo mode, an F1 help screen and a best-times list, kept in `CSUCS.LAB`.
 
 - BGI graphics with driver autodetect, but the coordinates (0..719, 0..347) fit a **Hercules** card.
 - Own timer interrupt for the clock.
@@ -41,9 +41,9 @@ A plane flies lower and lower over a city; you drop bombs to flatten the houses 
 
 ### Térbeli labirintus, 3D maze (`orig/JATEK/TERLAB10.PAS`, Aug 1994; `LAB.PAS`, Jan 1995)
 
-First-person wireframe 3D maze (34×34), turning with the arrow keys, F3 shows the map and your position, with a timer. `CSUCS.LAB` holds best times.
+First-person wireframe 3D maze (34×34), turning with the arrow keys, F3 shows the map and your position, with a timer.
 
-- `TERLAB10`: BGI VGA mode 1 (640×350, two pages) with page flipping, own timer interrupt, `zene` unit for music. BGI path hard-coded to `c:\tp7\bgi`.
+- `TERLAB10`: BGI graphics with page flipping. The source asks for VGA mode 1 (640×350), but the layout (0..719, 0..347) and the colours are for a **Hercules** card; on a VGA the clock would clear the whole picture every second, because its `setviewport` is off the screen. Has its own timer interrupt, `zene` unit for the sounds. BGI path hard-coded to `c:\tp7\bgi`.
 - `LAB.PAS`: later rewrite with a 3D vector object doing a perspective projection and a random maze generator. Uses `mgraph` (`initgr`), which is missing.
 - Source only, no EXE.
 

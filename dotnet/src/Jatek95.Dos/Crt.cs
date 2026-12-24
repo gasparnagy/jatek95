@@ -168,6 +168,14 @@ public sealed class Crt(Machine m)
         return kb.HasKey;
     }
 
+    /// <summary><c>while KeyPressed do ReadKey</c>: forget the keys pressed so far.</summary>
+    public void ClearKeys()
+    {
+        m.Keyboard.Pump();
+        m.Keyboard.Clear();
+        pendingScan = null;
+    }
+
     public async Task<char> ReadKey()
     {
         if (pendingScan is byte s)

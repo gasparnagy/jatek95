@@ -22,6 +22,8 @@ public abstract class PascalProgram(Machine m)
     protected Task Delay(int ms) => Crt.Delay(ms);
     protected Task<char> ReadKey() => Crt.ReadKey();
     protected Task<bool> KeyPressed() => Crt.KeyPressed();
+    /// <summary><c>while keypressed do readkey</c></summary>
+    protected void ClearKeys() => Crt.ClearKeys();
     protected Task<string> ReadLn() => Crt.ReadLn();
     protected void NoSound() => Crt.NoSound();
     protected int Random(int range) => M.Rnd(range);
@@ -52,6 +54,9 @@ public abstract class PascalProgram(Machine m)
         get => M.KbFlags;
         set => M.KbFlags = value;
     }
+
+    /// <summary>SetIntVec($1C, ...): the timer interrupt, 18.2 times a second (null: the original one).</summary>
+    protected void SetTimer(Action? stopper) => M.Clock.TimerInterrupt = stopper;
 
     // crtkieg
     protected void Hang(int hz) => CrtKieg.Hang(M, hz);

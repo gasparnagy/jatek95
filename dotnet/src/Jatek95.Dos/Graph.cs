@@ -1,14 +1,18 @@
 namespace Jatek95.Dos;
 
 /// <summary>
-/// Borland's GRAPH unit (BGI) on a VGA card: the routines the ported games use,
-/// with the 8x8 ROM font and the stroked .CHR fonts.
+/// Borland's GRAPH unit (BGI) on a VGA or a Hercules card: the routines the ported games
+/// use, with the 8x8 ROM font and the stroked .CHR fonts.
 /// </summary>
-/// <remarks>Checked pixel by pixel against the original EXEs in DOSBox.</remarks>
+/// <remarks>
+/// Checked pixel by pixel against the original EXEs in DOSBox, and against the machine code
+/// of GRAPH.TPU and HERC.BGI in an emulator.
+/// </remarks>
 public sealed class Graph(Machine m)
 {
-    // GraphDriver and GraphMode (VGA)
-    public const int Detect = 0, VGA = 9;
+    // GraphDriver and GraphMode
+    public const int Detect = 0, HercMono = 7, VGA = 9;
+    public const int HercMonoHi = 0;
     public const int VGAMed = 1, VGAHi = 2;
     // SetTextStyle
     public const int DefaultFont = 0, TriplexFont = 1, SmallFont = 2, SansSerifFont = 3;
@@ -17,15 +21,14 @@ public sealed class Graph(Machine m)
     public const int LeftText = 0, CenterText = 1, RightText = 2;
     public const int BottomText = 0, TopText = 2;
     // SetFillStyle
-    public const int EmptyFill = 0, SolidFill = 1, CloseDotFill = 11;
+    public const int EmptyFill = 0, SolidFill = 1, WideDotFill = 10, CloseDotFill = 11;
 
-    const int White = 15;
-
+    static readonly byte[] WideDot = [0x80, 0x00, 0x08, 0x00, 0x80, 0x00, 0x08, 0x00];
     static readonly byte[] CloseDot = [0x88, 0x00, 0x22, 0x00, 0x88, 0x00, 0x22, 0x00];
 
     static readonly string[] FontFiles = ["", "TRIP.CHR", "LITT.CHR", "SANS.CHR", "GOTH.CHR"];
 
-    // Magnification of the stroked fonts for CharSize 0 (user size, 1:1) to 10.
+    // Magnification of the stroked fonts for CharSize 1 to 10 (0 is SetUserCharSize).
     static readonly (int Mul, int Div)[] Sizes =
         [(1, 1), (3, 5), (2, 3), (3, 4), (1, 1), (4, 3), (5, 3), (2, 1), (5, 2), (3, 1), (4, 1)];
 
@@ -35,9 +38,12 @@ public sealed class Graph(Machine m)
 
     int color, fillPattern, fillColor;
     int font, direction, charSize, horiz, vert;
+    (int Mul, int Div) userSizeX = (1, 1), userSizeY = (1, 1);
     int curX, curY;
     int viewX1, viewY1, viewX2, viewY2;
     bool clip;
+    bool hercules;
+    int aspect; // height of a pixel's width, in 1/10000 (GetAspectRatio)
 
     GraphScreen Screen => screen ?? throw new InvalidOperationException("BGI Error: Graphics not initialized (use InitGraph)");
 
@@ -50,18 +56,41 @@ public sealed class Graph(Machine m)
     public void InitGraph(int driver, int mode)
     {
         if (driver == Detect) mode = VGAHi;
-        screen = mode switch
+        screen = (driver, mode) switch
         {
-            VGAMed => new GraphScreen(640, 350, 2),
-            VGAHi => new GraphScreen(640, 480, 1),
-            _ => throw new NotSupportedException($"VGA mode {mode}"),
+            (HercMono, HercMonoHi) => new GraphScreen(720, 348, 2, mono: true),
+            (Detect or VGA, VGAMed) => new GraphScreen(640, 350, 2),
+            (Detect or VGA, VGAHi) => new GraphScreen(640, 480, 1),
+            _ => throw new NotSupportedException($"graphics driver {driver}, mode {mode}"),
         };
-        color = White;
-        (fillPattern, fillColor) = (SolidFill, White);
+        hercules = driver == HercMono;
+        aspect = hercules ? 7500 : mode == VGAMed ? 7750 : 10000;
+        GraphDefaults();
+        m.Graphics = screen;
+    }
+
+    void GraphDefaults()
+    {
+        color = Screen.MaxColor;
+        (fillPattern, fillColor) = (SolidFill, Screen.MaxColor);
         SetTextStyle(DefaultFont, HorizDir, 1);
         SetTextJustify(LeftText, TopText);
         SetViewPort(0, 0, GetMaxX, GetMaxY, true);
-        m.Graphics = screen;
+    }
+
+    /// <summary>RestoreCrtMode: to an empty text screen, until <see cref="SetGraphMode"/>.</summary>
+    public void RestoreCrtMode()
+    {
+        m.Graphics = null;
+        m.Screen.Clear();
+    }
+
+    /// <summary>SetGraphMode, with the mode that is already set: an empty screen and the default settings.</summary>
+    public void SetGraphMode()
+    {
+        GraphDefaults();
+        ClearDevice();
+        m.Graphics = Screen;
     }
 
     /// <summary>CloseGraph: back to an empty text screen.</summary>
@@ -108,16 +137,30 @@ public sealed class Graph(Machine m)
         y += viewY1;
         if (clip && (x < viewX1 || x > viewX2 || y < viewY1 || y > viewY2)) return;
         if (x < 0 || y < 0 || x > GetMaxX || y > GetMaxY) return;
-        Screen[x, y] = (byte)c;
+        Screen[x, y] = (byte)(c & Screen.MaxColor);
+    }
+
+    /// <summary>The colour of a pixel, also outside the viewport; 0 off the screen.</summary>
+    public int GetPixel(int x, int y)
+    {
+        x += viewX1;
+        y += viewY1;
+        return x < 0 || y < 0 || x > GetMaxX || y > GetMaxY ? 0 : Screen[x, y];
     }
 
     public void MoveTo(int x, int y) => (curX, curY) = (x, y);
 
+    public void LineRel(int dx, int dy)
+    {
+        Line(curX, curY, curX + dx, curY + dy);
+        MoveTo(curX + dx, curY + dy);
+    }
+
     public void Line(int x1, int y1, int x2, int y2)
     {
-        // The driver draws downwards.
+        // The VGA driver draws downwards, the Hercules driver to the right.
         int dx = Math.Abs(x2 - x1), dy = Math.Abs(y2 - y1);
-        if (y1 > y2) (x1, y1, x2, y2) = (x2, y2, x1, y1);
+        if (hercules ? x1 > x2 : y1 > y2) (x1, y1, x2, y2) = (x2, y2, x1, y1);
         int sx = Math.Sign(x2 - x1), sy = Math.Sign(y2 - y1);
         int err = (Math.Max(dx, dy) - 1) / 2;
         for (int n = Math.Max(dx, dy); ; n--)
@@ -145,11 +188,53 @@ public sealed class Graph(Machine m)
         Line(x1, y1, x1, y2);
     }
 
+    // The right half of the small circles, from the middle row down: what BGI's sine table and
+    // lines make of them. Bigger ones are not needed by any of the games.
+    static readonly Dictionary<(int, int), (int From, int To)[]> Ellipses = new()
+    {
+        [(2, 1)] = [(2, 2), (0, 1)],
+        [(5, 3)] = [(5, 5), (5, 5), (3, 4), (0, 2)],
+    };
+
+    /// <summary>Circle, for the radii that the games use (2 and 5 on a Hercules card).</summary>
+    public void Circle(int x, int y, int radius)
+    {
+        int ry = radius * aspect / 10000;
+        if (!Ellipses.TryGetValue((radius, ry), out var rows)) throw new NotSupportedException($"circle of {radius}x{ry}");
+        for (int dy = 0; dy < rows.Length; dy++)
+            for (int dx = rows[dy].From; dx <= rows[dy].To; dx++)
+            {
+                PutPixel(x - dx, y - dy, color);
+                PutPixel(x + dx, y - dy, color);
+                PutPixel(x - dx, y + dy, color);
+                PutPixel(x + dx, y + dy, color);
+            }
+    }
+
+    /// <summary>GetImage: the pixels of a rectangle (x2 and y2 included).</summary>
+    public byte[,] GetImage(int x1, int y1, int x2, int y2)
+    {
+        var image = new byte[y2 - y1 + 1, x2 - x1 + 1];
+        for (int y = y1; y <= y2; y++)
+            for (int x = x1; x <= x2; x++) image[y - y1, x - x1] = (byte)GetPixel(x, y);
+        return image;
+    }
+
+    /// <summary>PutImage with NormalPut.</summary>
+    public void PutImage(int x, int y, byte[,] image)
+    {
+        for (int dy = 0; dy < image.GetLength(0); dy++)
+            for (int dx = 0; dx < image.GetLength(1); dx++) PutPixel(x + dx, y + dy, image[dy, dx]);
+    }
+
+    static int Dot(byte[] pattern, int x, int y, int c) => (pattern[y & 7] & (0x80 >> (x & 7))) != 0 ? c : 0;
+
     int FillPixel(int x, int y) => fillPattern switch
     {
         EmptyFill => 0,
         SolidFill => fillColor,
-        CloseDotFill => (CloseDot[y & 7] & (0x80 >> (x & 7))) != 0 ? fillColor : 0,
+        WideDotFill => Dot(WideDot, x, y, fillColor),
+        CloseDotFill => Dot(CloseDot, x, y, fillColor),
         _ => throw new NotSupportedException($"fill pattern {fillPattern}"),
     };
 
@@ -161,28 +246,8 @@ public sealed class Graph(Machine m)
     }
 
     /// <summary>Fill around a point up to the border colour (over every other colour).</summary>
-    public void FloodFill(int x, int y, int border)
-    {
-        int w = Screen.Width;
-        var seen = new bool[w * Screen.Height];
-        var todo = new Stack<(int X, int Y)>();
-        void Visit(int px, int py)
-        {
-            if (px < viewX1 || px > viewX2 || py < viewY1 || py > viewY2) return;
-            if (seen[py * w + px] || Screen[px, py] == border) return;
-            seen[py * w + px] = true;
-            todo.Push((px, py));
-        }
-        Visit(x + viewX1, y + viewY1);
-        while (todo.TryPop(out var p))
-        {
-            Visit(p.X - 1, p.Y);
-            Visit(p.X + 1, p.Y);
-            Visit(p.X, p.Y - 1);
-            Visit(p.X, p.Y + 1);
-            Screen[p.X, p.Y] = (byte)FillPixel(p.X, p.Y);
-        }
-    }
+    public void FloodFill(int x, int y, int border) =>
+        new FloodFiller(Screen, viewX1, viewY1, viewX2, viewY2, FillPixel, border).Fill(x + viewX1, y + viewY1);
 
     // --- text --------------------------------------------------------------------
 
@@ -204,9 +269,20 @@ public sealed class Graph(Machine m)
         }
     }
 
-    int Scale(int v)
+    /// <summary>SetUserCharSize: the size of the stroked fonts for CharSize 0.</summary>
+    public void SetUserCharSize(int mulX, int divX, int mulY, int divY)
     {
-        var (mul, div) = Sizes[charSize];
+        charSize = 0;
+        (userSizeX, userSizeY) = ((mulX, divX), (mulY, divY));
+    }
+
+    int Scale(int v) => Scale(v, userSizeX);
+
+    int ScaleY(int v) => Scale(v, userSizeY);
+
+    int Scale(int v, (int Mul, int Div) userSize)
+    {
+        var (mul, div) = charSize == 0 ? userSize : Sizes[charSize];
         return v * mul / div;
     }
 
@@ -214,7 +290,7 @@ public sealed class Graph(Machine m)
         font == DefaultFont ? s.Length * 8 * Math.Max(charSize, 1) : Scale(s.Sum(c => Font.Width(Cwi2.ToByte(c))));
 
     public int TextHeight =>
-        font == DefaultFont ? 8 * Math.Max(charSize, 1) : Scale(Font.Height);
+        font == DefaultFont ? 8 * Math.Max(charSize, 1) : ScaleY(Font.Height);
 
     /// <summary>OutText: at the current position, which moves on after left-justified text.</summary>
     public void OutText(string s)
@@ -269,7 +345,7 @@ public sealed class Graph(Machine m)
         foreach (var (draw, fx, fy) in Font.Strokes(b))
         {
             // Font coordinates go up from the base line.
-            int along = Scale(fx), across = -Scale(fy);
+            int along = Scale(fx), across = -ScaleY(fy);
             var (nx, ny) = direction == HorizDir ? (x + along, y + across) : (x + across, y - along);
             if (draw) Line(px, py, nx, ny);
             (px, py) = (nx, ny);

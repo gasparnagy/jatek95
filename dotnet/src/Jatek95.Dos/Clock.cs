@@ -19,6 +19,33 @@ public sealed class Clock
     /// <summary>Virtual milliseconds since the clock started.</summary>
     public double Vt { get; private set; }
 
+    // INT 1Ch comes 18.2 times a second: 1193182 Hz / 65536.
+    const double TickMs = 65536 * 1000.0 / 1193182;
+
+    Action? timerInterrupt;
+    long lastTick;
+
+    /// <summary>
+    /// The handler of the timer interrupt (INT 1Ch), or null. It runs when the program waits:
+    /// in Delay(), ReadKey or KeyPressed.
+    /// </summary>
+    public Action? TimerInterrupt
+    {
+        get => timerInterrupt;
+        set
+        {
+            timerInterrupt = value;
+            lastTick = Tick;
+        }
+    }
+
+    long Tick => (long)((host.Now - realBase) / TickMs);
+
+    void RunTimer()
+    {
+        for (; timerInterrupt is not null && lastTick < Tick; lastTick++) timerInterrupt();
+    }
+
     public Clock(IHost host)
     {
         this.host = host;
@@ -44,6 +71,7 @@ public sealed class Clock
         {
             await MaybeYield();
         }
+        RunTimer();
     }
 
     /// <summary>Call after the program waited for something outside its control (a key).</summary>
@@ -56,6 +84,7 @@ public sealed class Clock
         {
             await host.Yield();
             lastYield = host.Now;
+            RunTimer();
         }
     }
 
@@ -63,5 +92,6 @@ public sealed class Clock
     {
         await host.WaitForInput();
         lastYield = host.Now;
+        RunTimer();
     }
 }
