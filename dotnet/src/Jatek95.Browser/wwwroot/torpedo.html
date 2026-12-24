@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JATEK95 – Torpedó (Battleship)</title>
+    <meta name="claude:search" content="Torpedó (Battleship), a Windows 3.1 game that Gaspar Nagy started in Turbo Pascal in 1995 and finished in 2026, running in the browser on .NET WebAssembly, in Hungarian or in English. Battleship against the computer, with the shooting logic and the drawings of 1995." />
+    <link rel="stylesheet" href="style.css?v=dev" />
+  </head>
+  <!-- data-run: the program the virtual PC starts, unless the URL says ?run= -->
+  <body class="reading window" data-run="torpedo">
+    <!-- The story comes first; the game starts with the Play button (or at once with ?play). -->
+    <main id="story">
+      <nav class="back"><a href="./">← JATEK95</a></nav>
+      <h1>Torpedó <span>(Battleship)</span></h1>
+      <p class="meta">1995, finished in 2026 · Turbo Pascal for Windows, Windows 3.1</p>
+      <article>
+        <!-- story:torpedo -->
+      </article>
+      <p class="meta">What is from 1995: how the computer thinks, the ships, the boards and the radar. What is new: you can place your ships and shoot back, and somebody wins.</p>
+      <p class="meta">Mouse or finger: drag your ships to the lower board, click one to turn it, then click the upper board to shoot · New game: F2 · Rules: F1 · What the computer thinks: F3</p>
+      <button id="play" type="button">Play</button>
+    </main>
+    <script>
+      // Play shows the game even before main.js has loaded; main.js starts it when it is ready.
+      document.getElementById("play").addEventListener("click", () => document.body.classList.replace("reading", "playing"));
+    </script>
+    <header>
+      <span class="name"><a href="./">JATEK95</a> · Torpedó (Battleship)</span>
+      <nav id="lang" aria-label="Language">
+        <a href="?lang=hu" data-lang="hu">Hungarian (original)</a>
+        <span aria-hidden="true">|</span>
+        <a href="?lang=en" data-lang="en">English</a>
+      </nav>
+    </header>
+    <canvas id="screen" tabindex="0" width="318" height="484"></canvas>
+    <div id="loading" data-text="loading">.NET indul…</div>
+    <div id="touch"></div>
+    <footer>
+      <span class="led" id="led-num">Num Lock</span>
+      <span class="led" id="led-caps">Caps Lock</span>
+      <span class="led" id="led-scroll">Scroll Lock</span>
+      <span data-text="helpTorpedo">Egér vagy ujj: húzd a hajókat, kattints a lövéshez · Szóköz: véletlen elhelyezés · Nyilak, Enter: lövés · Új játék: F2 · Szabályok: F1</span>
+    </footer>
+    <script type="module" src="main.js?v=dev"></script>
+  </body>
+</html>

@@ -3,7 +3,7 @@ using Jatek95.Dos;
 namespace Jatek95.Games;
 
 /// <summary>A program on the C:\JATEK disk, with its on-screen keys for phones.</summary>
-public sealed record ProgramEntry(Dos.Program Run, Text About, IReadOnlyList<ProgramKey> Keys, Text? ScrollLock = null);
+public sealed record ProgramEntry(Dos.Program Run, Text About, IReadOnlyList<ProgramKey> Keys, Text? ScrollLock = null, bool Typing = true);
 
 /// <summary>An on-screen key of a program: the key it presses and its label.</summary>
 public sealed record ProgramKey(string Key, Text Label, bool Wide = false, int Row = 0)
@@ -63,6 +63,9 @@ public static class Shell
              new("ArrowLeft", new("←", "←"), Row: 1), new("ArrowUp", new("↑", "↑"), Row: 1),
              new("ArrowDown", new("↓", "↓"), Row: 1), new("ArrowRight", new("→", "→"), Row: 1),
              new(" ", new("Fordulás", "Turn back"), Wide: true)]),
+        ["TORPEDO"] = new(Torpedo.TMyWindow.Run,
+            new("Torpedó, Windows-játék (1995, befejezve 2026)", "Torpedó (Battleship), for Windows (1995, finished 2026)"),
+            [], Typing: false), // played with the mouse or a finger
         ["REPI"] = new(Repi1.Repi.Run, new("a REPI egy része, a REPIBAT indítja", "a part of REPI, started by REPIBAT"), []),
         ["CSUCS"] = new(Repi1.Csucs.Run, new("a REPI csúcstartói", "the REPI high scores"),
             [new("Enter", new("Tovább", "Next"))]),
@@ -89,8 +92,8 @@ public static class Shell
         var cmd = ProgramName(line) ?? throw new ArgumentException($"unknown program: {line}");
         var p = Programs[cmd];
         m.Disk.GameFiles = GameFile;
-        // Typing is offered too: the high-score list asks for a name.
-        m.Host.ShowTouchKeys([.. p.Keys.Select(k => k.In(m.Language))], typing: true, p.ScrollLock?.In(m.Language));
+        // Typing is offered too, for the games whose high-score list asks for a name.
+        m.Host.ShowTouchKeys([.. p.Keys.Select(k => k.In(m.Language))], typing: p.Typing, p.ScrollLock?.In(m.Language));
         return await m.Run(p.Run, $"C:\\JATEK\\{cmd}.EXE", words.Skip(1));
     }
 

@@ -17,6 +17,8 @@
     <KimittudFile Include="BEALL.KPC;BETU.DAT;COUNTRY.MOD;DEMO.KPC;INFO.KPC;KIMITTUD.PAL;KIMITTUD.SFX;MENET.DAT;MENU.DAT;PIC.DAT;TABLA.DAT" />
     <EmbeddedResource Include="@(KimittudFile->'../../../orig/KIMITTUD/%(Identity)')" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="Kimittud/angol.txt" LogicalName="Kimittud.angol.txt" />
+    <!-- Torpedó: the design of the window and the ships. -->
+    <EmbeddedResource Include="../../../orig/JATEK/TORP/TORP.PCX" LogicalName="TORP.PCX" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Jatek95.Dos\Jatek95.Dos.csproj" />

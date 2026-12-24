@@ -92,6 +92,14 @@ public static partial class Interop
     [JSExport]
     public static void Blur() => Machine?.Keyboard.ReleaseAll();
 
+    /// <summary>The mouse (or a finger) at a pixel of the screen. Action: 0 move, 1 down, 2 up.</summary>
+    [JSExport]
+    public static void Mouse(int action, int x, int y, bool right) => Machine?.Mouse.Post(new((MouseAction)action, x, y, right));
+
+    /// <summary>Does the running program use the mouse?</summary>
+    [JSExport]
+    public static bool UsesMouse() => Machine?.Mouse.Enabled ?? false;
+
     /// <summary>An on-screen key went down (id identifies the button, for the release).</summary>
     [JSExport]
     public static void TouchDown(string key, string id)

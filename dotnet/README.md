@@ -22,9 +22,9 @@ language; type `HELP` at the `C:\JATEK>` prompt.
 
 | Project | What it is |
 |---|---|
-| `src/Jatek95.Dos` | The virtual 1995 PC, a plain class library with no browser code: VGA text mode (`TextScreen`, renders into an RGBA buffer), Turbo Pascal `Crt`, 16- and 256-colour VGA and monochrome Hercules graphics (`GraphScreen`) with Borland's `Graph` unit and its stroked `.CHR` fonts, BIOS `Keyboard` with typematic repeat, PC `Speaker` (PIT divisor), digital sound on a Sound Blaster or on the speaker (`Dac`), virtual `Clock` with a timer that can be reprogrammed, `TypedFile` with `IOResult`, TP's `Random`, the Hungarian CWI-2 code page. Everything outside the PC goes through `IHost`. |
-| `src/Jatek95.Games` | The games, ported line by line from the Pascal source: `Bomba`, `Csucsnez`, REPIv1 (`Repi1/`), REPIv2 (`Repi2/`), the 2D and the 3D maze (`Labirintus/`), `Tetris`, `Kimittud`, the reconstructed units (`crtkieg`, `mgraph`, `keyint`, `mtime`, `mmusic`), and the small `C:\JATEK>` shell. A program is a class: Pascal globals are fields, procedures are methods with their original names. |
-| `src/Jatek95.Browser` | The WebAssembly app: `BrowserHost` implements `IHost` with `[JSImport]`, `Interop` exports keys, touch buttons and animation frames to JavaScript. `wwwroot/` is the thin JS shim: canvas, Web Audio (`pcm.js` plays the digital sound), key events, on-screen keys, localStorage. |
+| `src/Jatek95.Dos` | The virtual 1995 PC, a plain class library with no browser code: VGA text mode (`TextScreen`, renders into an RGBA buffer), Turbo Pascal `Crt`, 16- and 256-colour VGA and monochrome Hercules graphics (`GraphScreen`) with Borland's `Graph` unit and its stroked `.CHR` fonts, BIOS `Keyboard` with typematic repeat, `Mouse`, PC `Speaker` (PIT divisor), digital sound on a Sound Blaster or on the speaker (`Dac`), virtual `Clock` with a timer that can be reprogrammed, `TypedFile` with `IOResult`, TP's `Random`, the Hungarian CWI-2 code page. `Windows/` has what a Windows 3.1 program needs: a `TWindow` in the style of ObjectWindows with title bar, menu, buttons and message boxes, a device context, bitmaps (PCX) and fonts. Everything outside the PC goes through `IHost`. |
+| `src/Jatek95.Games` | The games, ported line by line from the Pascal source: `Bomba`, `Csucsnez`, REPIv1 (`Repi1/`), REPIv2 (`Repi2/`), the 2D and the 3D maze (`Labirintus/`), `Tetris`, `Kimittud`, `Torpedo` (its 1995 part line by line, the rest new), the reconstructed units (`crtkieg`, `mgraph`, `keyint`, `mtime`, `mmusic`), and the small `C:\JATEK>` shell. A program is a class: Pascal globals are fields, procedures are methods with their original names. |
+| `src/Jatek95.Browser` | The WebAssembly app: `BrowserHost` implements `IHost` with `[JSImport]`, `Interop` exports keys, the mouse, touch buttons and animation frames to JavaScript. `wwwroot/` is the thin JS shim: canvas, Web Audio (`pcm.js` plays the digital sound), key events, on-screen keys, localStorage. |
 | `tests/Jatek95.Specs` | Reqnroll + xUnit project for scenarios that play the games. It has no feature files or step definitions at the moment, only the `VirtualPc` they can build on. `VirtualPc` is an `IHost` with simulated time: the program runs on its own thread and stops when it needs a key or when the time a step allowed is used up, so a scenario like "1 second passes" runs in microseconds and the same every time. |
 
 ## Languages: the original Hungarian and English
@@ -107,6 +107,7 @@ go back to the JavaScript event loop; in the tests they complete at once.
 | `TERLAB10` | `orig/JATEK/TERLAB10.PAS` (1994) | Térbeli labirintus (3D maze), complete. `LAB.PAS`, an unfinished rewrite, is not ported |
 | `TETRIS` | `orig/TETRIS` (1995) | Tetris, complete, with the intro and the top 10 (`TETRIS.HI`) |
 | `KIMITTUD` | `orig/KIMITTUD` (1995–1996) | Kimittud (Who Knows What), complete: intro, menu, game for one or two players, settings (`KIMITTUD.INI`), info, sound effects and music |
+| `TORPEDO` | `orig/JATEK/TORP` (1995) | Torpedó (Battleship). The original is unfinished; this is a finished version, not a port |
 
 ### Notes on REPIv1
 
@@ -210,6 +211,29 @@ go back to the JavaScript event loop; in the tests they complete at once.
 - The text on the screen after quitting has an address and a phone number after Gaspar's name in the original. They are left out.
 - Left as they were: the spelling of the Hungarian texts ("Ballra", "modhatni"), the letters H, P, I and Q that work like arrow keys in the
   settings, and the top 10 in `KIMITTUD.INI` that no part of the game uses.
+
+### Notes on Torpedó
+
+This is the only game here that is not a faithful port, because there was no game to port. `TORP.PAS` places five ships at random, and with
+every click the computer shoots at them once. The window shows two tables of numbers: the board, and the points that the computer gives to the squares.
+
+| From 1995 | New in 2026 |
+|---|---|
+| The computer's shooting and its random placing of ships (`Torpedo/Jatek.cs`, line by line from `TORP.PAS`) | The player's shots, the turns, the end of the game |
+| The picture of the window, the radar, the five ships whole and on fire, the hit and the miss: all from `TORP.PCX`, which the program never used | Placing the ships by dragging; the radar's hand turns |
+| The rules that follow from the source: 10×10 squares, ships of 5, 4, 3, 3 and 2, ships may touch, one shot a turn | The names of the ships, all the texts, the menu, the message boxes |
+| The numbers behind the last shot (F3 shows them on the player's board) | The sounds. The original called `MessageBeep` at every shot and another one when a ship sank |
+
+- The computer's part was compared with `TORP.PAS`, compiled with Free Pascal without its window, with the same random numbers for both: in 1,500 games
+  all 67,847 shots were the same, and so were the tables of points.
+- The computer needs 45 shots on average to sink everything. It does not cheat: it only uses the results of its shots.
+- Its habits are kept too: the first shot is always E5, and the next nine are random as long as they do not hit. After that it takes 30 random squares, and shoots
+  at the one where the remaining ships can lie in the most ways.
+- The picture in `TORP.PCX` is 318×446, exactly the `Attr.W` and `Attr.H` of the window in the source. There the title bar has to fit in it too; here
+  the picture is the inside of the window, and the title bar and the menu are above it.
+- The upper board is the enemy's because the radar is next to it. That is a guess; the original does not say.
+- The shot goes when the button is released, as in the original (`WMLButtonUp`). On a phone this lets a finger look for the square first.
+- The fonts are Helvetica from X.Org (`src/Jatek95.Dos/Windows/*.bdf`, free to use and distribute with the notice inside), because those of Windows belong to Microsoft.
 
 ## Font
 

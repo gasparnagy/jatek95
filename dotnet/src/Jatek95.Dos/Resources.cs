@@ -11,4 +11,12 @@ static class Resources
         s.ReadExactly(data);
         return data;
     }
+
+    public static IEnumerable<string> Lines(string name)
+    {
+        using var s = typeof(Resources).Assembly.GetManifestResourceStream(name)
+            ?? throw new InvalidOperationException($"resource {name} missing");
+        using var r = new StreamReader(s);
+        while (r.ReadLine() is string line) yield return line;
+    }
 }
