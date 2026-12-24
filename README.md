@@ -115,9 +115,13 @@ Does anyone still play Tetris? This one is still pretty good.
 ### Kimittud (Who Knows What)
 
 <!-- story:kimittud -->
-Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.
+Kimittud was my last finished game. My goal was to have a simple, funny and not too complicated game that I can play with my brother.
 
-Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet.
+The game builts on top of the knowledge I gained with Tetris, but there is a big improvement: real sound. The built-in pascal routine only allowed to switch on the speaker to a single frequency. But real sound formats, like WAV, contain a sequence of intensity numbers that should be set on the speaker. The right intensity pattern with the right speak makes the real sound. And this allows polyphonic or digitialized real sounds as well. But the games have no time to send these numbers (over 11K per sec) in time, so you had to use the infrastructure provided by the sound cards of your computer (if it had any).
+
+This also opened up an opportunity to play full MOD songs, where the instument samples were pre-recorded and based on the notes, they have been transformed and played. In this game, a coutry song is played (as long as you stand it) with banjo, a steel guitar and a tambourine. The MOD player was a piece of code that I got from a school-mate and adapted to my needs.
+
+We played a lot with this game and included many jokes, Hungarian cultural references, or funny features, like the "Black soup" that gives you uncontrollable speed. The self-deprecating sound setting "Rather silence" bacame a catch phrase in our family. The maze where the worms move is a simple text file. You can recreate the "dojo-mode", we once played with by removing all the inner walls from `TABLA.DAT` and then it is only you and the other worms directly against you!
 <!-- /story -->
 
 ### Torpedó (Battleship)
