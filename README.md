@@ -57,17 +57,19 @@ I played it with my brother, so of course there is a high-score table, with a se
 ### Labirintus (Labyrinth)
 
 <!-- story:labirintus -->
-Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.
+Labyrinths are in every child's fantasy. But there is a problem: the ones that are hard enough to be challenging, even harder to make. Computers can help. This game can generate labyrinth in different difficulties in a fraction of a second. It is even guaranteed that they can be solved!
 
-Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet.
+But unfortunately the solvable, complicated labyrinths are not necessarily joyful, even if you try to push up the experience with timers, distance meters and funny messages. So this remained a concept. But make sure you try the demo mode (press "D"). Would 3D make this better? 
 <!-- /story -->
 
 ### Térbeli labirintus (3D maze)
 
 <!-- story:terlab -->
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+I was never a first-person-shooting (FPS) game hero, but I was interested how this can be made. This game is an experience to achieve that. With a some minimalistic perspective maths (in this version: precalculated numbers), the labyrinth can turn into real. Almost. 
 
-Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.
+Mutch later, in the University we learnd about more proper perspective calculations, ray tracing and other cool stuff, but I never came back implementing those to this game.
+
+I don't think anyone ever played through this game. You can be the first.
 <!-- /story -->
 
 ### Repi (Plane)
