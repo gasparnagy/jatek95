@@ -73,10 +73,13 @@ Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deseru
 ### Repi (Plane)
 
 <!-- story:repi -->
-After the experience I gathered with game Bomba, I started to work on a real, complex game. I kept the main character, the plane (`\>`), but put a pilot into it (`\☻>`) who is the central figure of this arcade game. The programming concept was the same, but put on steroids: a moving board, continuesly shooting and 4-way flying plane, cannons, crushers, collectable items, extra lives, hidden passages and many more. And all done with classic, procedural programming, keeping all these in variables and arrays.
-But there were some improvements as well: the shooting keys had to work simultainiosly with the moving keys, but the key read infrastructure did not allow that. As a solution, I picked the SHIFT key for shooting, because that could be queried independently. Also the game - that is still a console game - got a graphical menu, with intro animation. The graphics library was too slow for gaming...
-For the game, I also implemented a board editor, a single-machine multi player mode, and even a LAN multi player mode that used the shared folder feature of the school's Novell Network. (These are not ported.)
-The result? A game that is even playable after 30+ years. Try the "hard" mode to find the extra gravity zones and the upside-down world. Real fun!
+After the experience I gathered with Bomba, I started to work on a real, complex game. I kept the main character, the plane with its pilot (`\☻>`). The programming concept was the same, but on steroids: a moving board, a plane that flies in four directions and shoots continuously, cannons, crushers, collectable items, extra lives, hidden passages and much more. All of it was classic procedural code, with everything kept in variables and arrays.
+
+There were some improvements as well. You had to shoot and steer at the same time, but the normal way of reading keys didn't allow that. So I picked the SHIFT key for shooting, because it could be queried independently. The game still ran in text mode, but it got a graphical menu with an intro animation. The graphics library was too slow for the game itself...
+
+I also made a level editor, a two-player mode on one machine, and even a LAN mode that used a shared folder on the school's Novell network. (These are not ported.)
+
+The result? A game that is still playable after 30+ years. Try the "hard" level to find the extra gravity zones and the upside-down world. Real fun!
 <!-- /story -->
 
 ### Repi 2 (Plane 2)
