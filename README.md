@@ -57,19 +57,21 @@ I played it with my brother, so of course there is a high-score table, with a se
 ### Labirintus (Labyrinth)
 
 <!-- story:labirintus -->
-Labyrinths are in every child's fantasy. But there is a problem: the ones that are hard enough to be challenging, even harder to make. Computers can help. This game can generate labyrinth in different difficulties in a fraction of a second. It is even guaranteed that they can be solved!
+Every child is fascinated by labyrinths. But there is a problem: the ones that are hard enough to be challenging are even harder to make. Computers can help. This game generates a new labyrinth in moments, at three difficulty levels. It is even guaranteed that it can be solved! The trick is simple: every new wall leaves a small gap before each wall it meets.
 
-But unfortunately the solvable, complicated labyrinths are not necessarily joyful, even if you try to push up the experience with timers, distance meters and funny messages. So this remained a concept. But make sure you try the demo mode (press "D"). Would 3D make this better? 
+Unfortunately, a complicated labyrinth is not necessarily fun, even if you try to spice it up with a timer, a distance meter and funny messages. So this remained a concept. But make sure you try the demo mode (press "D") and watch the computer find the way with its left hand on the wall.
+
+Would 3D make this better?
 <!-- /story -->
 
 ### Térbeli labirintus (3D maze)
 
 <!-- story:terlab -->
-I was never a first-person-shooting (FPS) game hero, but I was interested how this can be made. This game is an experience to achieve that. With a some minimalistic perspective maths (in this version: precalculated numbers), the labyrinth can turn into real. Almost. 
+I was never a hero of first-person shooter (FPS) games, but I was curious how they were made. This game was an experiment to find out. With some minimalistic perspective maths (in this version, just precalculated numbers), the labyrinth becomes real. Almost.
 
-Mutch later, in the University we learnd about more proper perspective calculations, ray tracing and other cool stuff, but I never came back implementing those to this game.
+A few months later I started a second version with a real perspective formula and solid walls, but it never became a game. Much later, at university, I learned about ray tracing and other cool stuff, but I never came back to add them to this game.
 
-I don't think anyone ever played through this game. You can be the first.
+I don't think anyone has ever played this game to the end. You can be the first! (If you get lost, F3 shows the map.)
 <!-- /story -->
 
 ### Repi (Plane)
