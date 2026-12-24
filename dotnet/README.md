@@ -22,8 +22,8 @@ language; type `HELP` at the `C:\JATEK>` prompt.
 
 | Project | What it is |
 |---|---|
-| `src/Jatek95.Dos` | The virtual 1995 PC, a plain class library with no browser code: VGA text mode (`TextScreen`, renders into an RGBA buffer), Turbo Pascal `Crt`, 16-colour VGA graphics (`GraphScreen`) with Borland's `Graph` unit and its stroked `.CHR` fonts, BIOS `Keyboard` with typematic repeat, PC `Speaker` (PIT divisor), virtual `Clock`, `TypedFile` with `IOResult`, TP's `Random`, the Hungarian CWI-2 code page. Everything outside the PC goes through `IHost`. |
-| `src/Jatek95.Games` | The games, ported line by line from the Pascal source: `Bomba`, `Csucsnez`, REPIv1 (`Repi1/`), REPIv2 (`Repi2/`), the reconstructed `crtkieg` unit, and the small `C:\JATEK>` shell. A program is a class: Pascal globals are fields, procedures are methods with their original names. |
+| `src/Jatek95.Dos` | The virtual 1995 PC, a plain class library with no browser code: VGA text mode (`TextScreen`, renders into an RGBA buffer), Turbo Pascal `Crt`, 16-colour VGA and monochrome Hercules graphics (`GraphScreen`) with Borland's `Graph` unit and its stroked `.CHR` fonts, BIOS `Keyboard` with typematic repeat, PC `Speaker` (PIT divisor), virtual `Clock`, `TypedFile` with `IOResult`, TP's `Random`, the Hungarian CWI-2 code page. Everything outside the PC goes through `IHost`. |
+| `src/Jatek95.Games` | The games, ported line by line from the Pascal source: `Bomba`, `Csucsnez`, REPIv1 (`Repi1/`), REPIv2 (`Repi2/`), the 3D maze (`Labirintus/`), the reconstructed `crtkieg` unit, and the small `C:\JATEK>` shell. A program is a class: Pascal globals are fields, procedures are methods with their original names. |
 | `src/Jatek95.Browser` | The WebAssembly app: `BrowserHost` implements `IHost` with `[JSImport]`, `Interop` exports keys, touch buttons and animation frames to JavaScript. `wwwroot/` is the thin JS shim: canvas, Web Audio, key events, on-screen keys, localStorage. |
 | `tests/Jatek95.Specs` | Reqnroll + xUnit project for scenarios that play the games. It has no feature files or step definitions at the moment, only the `VirtualPc` they can build on. `VirtualPc` is an `IHost` with simulated time: the program runs on its own thread and stops when it needs a key or when the time a step allowed is used up, so a scenario like "1 second passes" runs in microseconds and the same every time. |
 
@@ -100,6 +100,7 @@ go back to the JavaScript event loop; in the tests they complete at once.
 | `CSUCSNEZ` | `orig/JATEK/CSUCSNEZ.PAS` | High-score viewer |
 | `REPIBAT` | `orig/REPI/REGI` (1994) | REPIv1, complete: intro, menu, game with the 4 levels, recorded demo, high scores (`CSUCS.REP`) |
 | `REPIV2` | `orig/REPI` (1994–1995) | REPIv2, complete: one level (`TESZT.KEP`), no menu and no high scores, like the original |
+| `TERLAB10` | `orig/JATEK/TERLAB10.PAS` (1994) | Térbeli labirintus (3D maze), complete. `LAB.PAS`, an unfinished rewrite, is not ported |
 
 ### Notes on REPIv1
 
@@ -138,6 +139,21 @@ go back to the JavaScript event loop; in the tests they complete at once.
   (1 wall, 4 brick, …). Gaspar's debugging aid from 1994, still there.
 - The beep after a lost life holds up the game for half a second, as the BIOS of an AT did.
 
+### Notes on the 3D maze
+
+- There is no EXE of it, only the source. For the comparison the source itself was compiled with Free Pascal,
+  and its drawing calls were passed on to Borland's own code (the `Graph` unit inside `REGI/HERC/CSUCS.EXE` and `HERC.BGI`)
+  in an emulator. Three mazes were walked from START to VÉGE with the same key presses in both: all 353 screens are the same pixel by pixel.
+- The source asks for a VGA card, but it is made for a Hercules: the clock is at 615..719, which is off a VGA screen. There
+  its `setviewport` fails, and the `clearviewport` after it clears the whole picture every second. So the port
+  runs on a Hercules card.
+- At the START the original looks for walls at x = -1, where it reads whatever is in the memory before the maze. The walls
+  that Gaspar meant for this place are at x = 255 (-1 in a byte), and the port finds them there.
+- The floor is a dotted flood fill, and it stays on the floor only because Borland's fill does not get through gaps that are too
+  narrow for a dot. `FloodFiller` works the same way.
+- The game draws without any `Delay`, so on a PC of 1994 a step with a held key took as long as the drawing. Here only the
+  keyboard's repeat rate limits it.
+
 ## Font
 
 `src/Jatek95.Dos/vgacwi2.f16` is an 8×16 VGA font in CWI-2 (code page 437 with the Hungarian
@@ -146,4 +162,4 @@ letters Í Á ő Ó ű Ú Ű Ő in place of some accented letters), put together
 `console-data` and `console-setup` packages.
 
 `vgacwi2.f08` is the 8×8 font of the graphics modes: the letters come from Borland's own font in
-`EGAVGA.BGI`, the other characters are the ROM font as DOSBox has it, with the same Hungarian letters.
+`EGAVGA.BGI`, `0` is Borland's too (it is the letter O), the other characters are the ROM font as DOSBox has it, with the same Hungarian letters.

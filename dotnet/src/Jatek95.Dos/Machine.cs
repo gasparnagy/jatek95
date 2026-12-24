@@ -65,6 +65,7 @@ public sealed class Machine
         finally
         {
             Speaker.NoSound();
+            Clock.TimerInterrupt = null;
             Params = caller; // back to the program that started this one (Exec)
         }
     }

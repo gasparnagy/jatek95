@@ -2,15 +2,26 @@ using System.Runtime.InteropServices;
 
 namespace Jatek95.Dos;
 
-/// <summary>A 16-colour VGA graphics mode (640x350 with two pages, or 640x480 with one).</summary>
-public sealed class GraphScreen(int width, int height, int pageCount)
+/// <summary>
+/// A graphics mode: 16-colour VGA (640x350 with two pages, or 640x480 with one), or a
+/// monochrome Hercules card (720x348 with two pages).
+/// </summary>
+public sealed class GraphScreen(int width, int height, int pageCount, bool mono = false)
 {
+    // Black and white: colour 1 of a Hercules card is a lit pixel.
+    static readonly uint[] MonoPalette = [TextScreen.Palette[0], TextScreen.Palette[15]];
+
+    readonly uint[] palette = mono ? MonoPalette : TextScreen.Palette;
+
     readonly byte[][] pages = Enumerable.Range(0, pageCount).Select(_ => new byte[width * height]).ToArray();
     byte[]? drawnPage;
     bool dirty = true;
 
     public int Width { get; } = width;
     public int Height { get; } = height;
+
+    /// <summary>The highest colour, which is also the default one (white).</summary>
+    public int MaxColor => palette.Length - 1;
 
     /// <summary>The page that is drawn on. Pages a mode does not have are ignored, as in BGI.</summary>
     public int ActivePage { get; set => field = value < pages.Length ? value : field; }
@@ -41,7 +52,7 @@ public sealed class GraphScreen(int width, int height, int pageCount)
         var page = pages[VisualPage];
         if (!dirty && drawnPage == page) return false;
         var px = MemoryMarshal.Cast<byte, uint>(rgba);
-        for (int i = 0; i < page.Length; i++) px[i] = TextScreen.Palette[page[i]];
+        for (int i = 0; i < page.Length; i++) px[i] = palette[page[i]];
         drawnPage = page;
         dirty = false;
         return true;

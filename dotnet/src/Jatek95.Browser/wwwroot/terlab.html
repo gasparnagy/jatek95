@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JATEK95 – Térbeli labirintus (3D maze)</title>
+    <meta name="claude:search" content="Térbeli labirintus (3D maze), a 1994 DOS game by Gaspar Nagy, ported to C# and running in the browser on .NET WebAssembly, in the original Hungarian or in English. Walk through a random maze in first person, from the START wall to the VÉGE (END) wall, against the clock, with a map on F3." />
+    <link rel="stylesheet" href="style.css?v=dev" />
+  </head>
+  <!-- data-run: the program the virtual PC starts, unless the URL says ?run= -->
+  <body class="reading" data-run="terlab10">
+    <!-- The story comes first; the game starts with the Play button (or at once with ?play). -->
+    <main id="story">
+      <nav class="back"><a href="./">← JATEK95</a></nav>
+      <h1>Térbeli labirintus <span>(3D maze)</span></h1>
+      <p class="meta">1994 · Turbo Pascal, first-person graphics for a Hercules card</p>
+      <article>
+        <!-- story:terlab -->
+      </article>
+      <p class="meta">First you see the map: any key takes you into the maze. Walk: ↑ · Turn: ← → (where the wall has an opening) · Turn back: ↓ · Map: F3 · Quit: Esc</p>
+      <button id="play" type="button">Play</button>
+    </main>
+    <script>
+      // Play shows the game even before main.js has loaded; main.js starts it when it is ready.
+      document.getElementById("play").addEventListener("click", () => document.body.classList.replace("reading", "playing"));
+    </script>
+    <header>
+      <span class="name"><a href="./">JATEK95</a> · Térbeli labirintus (3D maze)</span>
+      <nav id="lang" aria-label="Language">
+        <a href="?lang=hu" data-lang="hu">Hungarian (original)</a>
+        <span aria-hidden="true">|</span>
+        <a href="?lang=en" data-lang="en">English</a>
+      </nav>
+    </header>
+    <canvas id="screen" tabindex="0" width="720" height="400"></canvas>
+    <div id="loading" data-text="loading">.NET indul…</div>
+    <div id="touch"></div>
+    <footer>
+      <span class="led" id="led-num">Num Lock</span>
+      <span class="led" id="led-caps">Caps Lock</span>
+      <span class="led" id="led-scroll">Scroll Lock</span>
+      <span data-text="helpTerlab">Indulás: bármelyik billentyű · Előre: ↑ · Fordulás a nyílásokba: ← → · Hátraarc: ↓ · Térkép: F3 · Kilépés: Esc</span>
+    </footer>
+    <script type="module" src="main.js?v=dev"></script>
+  </body>
+</html>

@@ -20,6 +20,7 @@ body {
   background: #000;
   box-shadow: 0 0 0 10px #000, 0 0 40px rgba(0, 0, 0, 0.8);
   border-radius: 6px;
+  outline: none; /* the focus frame would look like a part of the picture */
 }
 header {
   display: flex;
